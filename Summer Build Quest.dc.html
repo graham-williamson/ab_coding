@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;600;700&family=Spline+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="./quest-walkthroughs.js"></script>
+<script src="./quest-steps.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#0c0a1a; --grid:rgba(255,255,255,.022); --panel:#141229; --panel2:#100d24;
+    --ink:#ece9ff; --ink2:#c9c3ef; --muted:#9a93c7; --line:#2a2550; --hud:rgba(12,10,26,.86);
+    --hero:linear-gradient(150deg,#1a1640,#120f28);
+    --cyan:#2ee6ff; --blue:#5b8cff; --teal:#2ee6c0; --magenta:#ff4fd8; --violet:#b06bff;
+    --lime:#9dff4d; --gold:#ffd23f; --warn:#ffb454; --danger:#ff6b6b; --shadow:rgba(0,0,0,.45);
+    --glow-cyan:rgba(46,230,255,.30); --glow-blue:rgba(91,140,255,.30); --glow-teal:rgba(46,230,192,.30);
+    --glow-magenta:rgba(255,79,216,.30); --glow-violet:rgba(176,107,255,.30); --glow-gold:rgba(255,210,63,.35);
+    --soft-cyan:#0f1a1f; --soft-lime:#101a12; --soft-warn:#1f1810; --soft-magenta:#1a1230;
+  }
+  :root[data-sbq-theme="light"]{
+    --bg:#f5f3fb; --grid:rgba(20,10,40,.045); --panel:#ffffff; --panel2:#f1edfb;
+    --ink:#1a1430; --ink2:#3a3358; --muted:#6b6394; --line:#ddd6f0; --hud:rgba(245,243,251,.9);
+    --hero:linear-gradient(150deg,#ece6ff,#f7f3ff);
+    --cyan:#0b9fc4; --blue:#3b62d6; --teal:#0a9b7e; --magenta:#c61f9f; --violet:#6f34d8;
+    --lime:#2f8f17; --gold:#b67d00; --warn:#b06a0f; --danger:#d63a32; --shadow:rgba(40,20,70,.14);
+    --glow-cyan:rgba(11,159,196,.22); --glow-blue:rgba(59,98,214,.22); --glow-teal:rgba(10,155,126,.22);
+    --glow-magenta:rgba(198,31,159,.22); --glow-violet:rgba(111,52,216,.22); --glow-gold:rgba(182,125,0,.25);
+    --soft-cyan:#e6f6fa; --soft-lime:#eaf7e6; --soft-warn:#fbf0e0; --soft-magenta:#f7e9f6;
+  }
+  body{background:var(--bg);color:var(--ink);font-family:"Spline Sans",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .25s ease,color .25s ease}
+  summary::-webkit-details-marker{display:none}
+  summary{list-style:none}
+  @keyframes sbq-scan{0%{background-position:0 0}100%{background-position:0 -28px}}
+  @keyframes sbq-shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  a{color:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;background-image:radial-gradient(900px 500px at 12% -8%,var(--glow-cyan),transparent 60%),radial-gradient(820px 520px at 92% 4%,var(--glow-magenta),transparent 60%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:auto,auto,28px 28px,28px 28px;background-color:var(--bg);padding-bottom:80px">
+
+  <!-- ===== HUD ===== -->
+  <div style="position:sticky;top:0;z-index:50;background:var(--hud);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)">
+    <div style="max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+      <div onClick="{{ goMap }}" style="cursor:pointer;display:flex;flex-direction:column;gap:5px;flex:0 0 auto">
+        <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--cyan);letter-spacing:.02em;text-shadow:0 0 12px var(--glow-cyan)">SUMMER&nbsp;BUILD&nbsp;QUEST</span>
+        <span style="font-size:11px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase">Player 1 — Max</span>
+      </div>
+      <div style="flex:1 1 auto"></div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:5px;min-width:200px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+            <span style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--gold);letter-spacing:.04em">{{ rank }}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)"><b style="color:var(--gold)">{{ xp }}</b> XP</span>
+          </div>
+          <div style="height:13px;background:var(--panel2);border:2px solid var(--line);border-radius:8px;overflow:hidden;position:relative">
+            <div style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,var(--cyan),var(--magenta) 70%,var(--gold));background-size:200% 100%;animation:sbq-shine 3.5s linear infinite;transition:width .4s ease"></div>
+          </div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap"><b style="color:var(--ink)">{{ doneCount }}</b>/{{ total }} quests</span>
+        <div onClick="{{ goRewards }}" title="Spend XP on treats" style="cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--gold);background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:5px 11px;white-space:nowrap">🪙 {{ coins }}</div>
+      </div>
+    </div>
+    <!-- NAV -->
+    <div style="max-width:1080px;margin:0 auto;padding:0 20px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;white-space:nowrap;padding:8px 16px;border-radius:9px;border:2px solid {{ mapBorder }};background:{{ mapBg }};color:{{ mapInk }};box-shadow:0 3px 0 var(--shadow)">🗺 Quest Map</button>
+      <button onClick="{{ goBriefing }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;white-space:nowrap;padding:8px 16px;border-radius:9px;border:2px solid {{ briefBorder }};background:{{ briefBg }};color:{{ briefInk }};box-shadow:0 3px 0 var(--shadow)">📜 The Briefing</button>
+      <button onClick="{{ goGuide }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;white-space:nowrap;padding:8px 16px;border-radius:9px;border:2px solid {{ guideBorder }};background:{{ guideBg }};color:{{ guideInk }};box-shadow:0 3px 0 var(--shadow)">🛠 Field Guide</button>
+      <button onClick="{{ goRewards }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;white-space:nowrap;padding:8px 16px;border-radius:9px;border:2px solid {{ rewBorder }};background:{{ rewBg }};color:{{ rewInk }};box-shadow:0 3px 0 var(--shadow)">🪙 Rewards</button>
+      <div style="flex:1 1 auto"></div>
+      <button onClick="{{ toggleTheme }}" title="Toggle light / dark" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;white-space:nowrap;padding:8px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--ink2);box-shadow:0 3px 0 var(--shadow)">{{ themeLabel }}</button>
+    </div>
+  </div>
+
+  <main style="max-width:1080px;margin:0 auto;padding:28px 20px 0">
+
+    <!-- ===== MAP VIEW ===== -->
+    <sc-if value="{{ isMap }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <!-- hero -->
+      <div style="position:relative;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:34px 30px">
+        <div style="position:absolute;inset:0;background-image:linear-gradient(var(--glow-cyan) 2px,transparent 2px);background-size:100% 28px;animation:sbq-scan 1.2s linear infinite;pointer-events:none;opacity:.5"></div>
+        <span style="position:relative;display:inline-block;font-family:'Press Start 2P',monospace;font-size:10px;color:var(--cyan);letter-spacing:.06em;margin-bottom:18px;text-shadow:0 0 14px var(--glow-cyan)">★ NEW GAME ★</span>
+        <h1 style="position:relative;margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(28px,5vw,46px);line-height:1.08;letter-spacing:-.01em">From "some Python" to an<br><span style="color:var(--magenta);text-shadow:0 0 22px var(--glow-magenta)">AI-powered build machine</span></h1>
+        <p style="position:relative;margin:0 0 8px;font-size:16px;color:var(--ink2);max-width:680px">Your summer quest, Max: coding, AI, agents and automation — learned by building <b style="color:var(--ink)">one real thing</b>, end to end, over six levels.</p>
+        <p style="position:relative;margin:0;font-size:14.5px;color:var(--muted);max-width:680px">The goal isn't the money. It's understanding how the pieces fit: where plain code is the right tool, where an AI "brain" earns its keep, and where a no-code automation flow glues it into something that runs on its own.</p>
+        <div style="position:relative;display:flex;flex-wrap:wrap;gap:9px;margin-top:22px">
+          <span style="font-size:12.5px;font-family:'JetBrains Mono',monospace;background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink2)">Level: <b style="color:var(--cyan)">beginner+</b></span>
+          <span style="font-size:12.5px;font-family:'JetBrains Mono',monospace;background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink2)">Pace: <b style="color:var(--cyan)">~6–10 hrs/wk</b></span>
+          <span style="font-size:12.5px;font-family:'JetBrains Mono',monospace;background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink2)">Core: <b style="color:var(--cyan)">Time To Code</b></span>
+          <span style="font-size:12.5px;font-family:'JetBrains Mono',monospace;background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink2)">Target: <b style="color:var(--cyan)">eBay sandbox</b></span>
+          <span style="font-size:12.5px;font-family:'JetBrains Mono',monospace;background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink2)">Glue: <b style="color:var(--lime)">your n8n server</b></span>
+        </div>
+      </div>
+
+      <!-- XP / rank panel -->
+      <div style="margin-top:18px;border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:22px 24px">
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <div style="flex:0 0 auto;width:62px;height:62px;border-radius:14px;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;background:var(--panel2);box-shadow:0 0 18px var(--glow-gold)">
+            <span style="font-size:30px">🏅</span>
+          </div>
+          <div style="flex:1 1 220px;min-width:200px">
+            <div style="font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px">Current rank</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:var(--gold)">{{ rank }}</div>
+          </div>
+          <div style="flex:2 1 260px;min-width:220px">
+            <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);margin-bottom:7px"><span><b style="color:var(--ink)">{{ doneCount }}</b> of {{ total }} quests cleared</span><span><b style="color:var(--gold)">{{ pct }}%</b></span></div>
+            <div style="height:16px;background:var(--panel2);border:2px solid var(--line);border-radius:9px;overflow:hidden">
+              <div style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,var(--cyan),var(--magenta) 70%,var(--gold));background-size:200% 100%;animation:sbq-shine 3.5s linear infinite;transition:width .4s ease"></div>
+            </div>
+          </div>
+          <button onClick="{{ reset }}" style="cursor:pointer;flex:0 0 auto;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;letter-spacing:.04em;padding:8px 14px;border-radius:9px;border:2px solid var(--line);background:transparent;color:var(--muted)">↺ Reset</button>
+        </div>
+        <div style="margin-top:16px;font-size:13px;color:var(--muted);background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:10px 14px"><b style="color:var(--lime)">Tip:</b> tick a quest the moment you finish it — your XP saves automatically in this browser. The capstone needs every piece, so don't rush the early levels.</div>
+      </div>
+
+      <!-- level select -->
+      <div style="margin:32px 0 14px;display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--ink);letter-spacing:.02em">SELECT&nbsp;A&nbsp;LEVEL</span>
+        <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--line),transparent)"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+        <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="6">
+          <div onClick="{{ t.open }}" style="cursor:pointer;position:relative;border:2px solid var(--line);border-radius:15px;background:var(--panel);padding:18px 18px 16px;box-shadow:0 6px 0 var(--shadow);transition:transform .12s ease,box-shadow .12s ease" style-hover="transform:translateY(-3px);box-shadow:0 9px 0 var(--shadow)">
+            <div style="display:flex;align-items:flex-start;gap:14px">
+              <div style="flex:0 0 auto;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px solid {{ t.accent }};background:var(--panel2);box-shadow:0 0 16px {{ t.glow }}">
+                <span style="font-family:'Press Start 2P',monospace;font-size:16px;color:{{ t.accent }}">{{ t.n }}</span>
+              </div>
+              <div style="flex:1 1 auto;min-width:0">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:{{ t.accent }};margin-bottom:3px">{{ t.tag }}</div>
+                <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;line-height:1.2">{{ t.title }}</div>
+              </div>
+            </div>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:10px">
+              <div style="flex:1;height:10px;background:var(--panel2);border:1.5px solid var(--line);border-radius:6px;overflow:hidden">
+                <div style="height:100%;width:{{ t.pctStr }};background:{{ t.accent }};transition:width .4s ease"></div>
+              </div>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap">{{ t.done }}/{{ t.total }}</span>
+            </div>
+            <div style="margin-top:11px;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-family:'Press Start 2P',monospace;font-size:7px;letter-spacing:.04em;color:{{ t.statusColor }}">{{ t.status }}</span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;color:{{ t.accent }}">ENTER ▶</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+<!-- your project so far -->
+      <div style="margin-top:26px;border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:20px 22px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <span style="font-size:20px">📁</span>
+          <div style="font-family:'Press Start 2P',monospace;font-size:10px;color:var(--ink)">YOUR&nbsp;PROJECT&nbsp;SO&nbsp;FAR</div>
+        </div>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Every level adds one file to the <b style="color:var(--ink2)">same folder</b>. By the end they join up into the automation — so keep them all together. (Tap a file to jump to its level.)</p>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13.5px;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:14px 16px">
+          <div style="color:var(--ink);margin-bottom:4px">📁 summer-build-quest/</div>
+          <sc-for list="{{ fileTree }}" as="f" hint-placeholder-count="6">
+            <div onClick="{{ f.open }}" style="cursor:pointer;display:flex;align-items:center;gap:10px;padding:4px 0 4px 18px">
+              <span style="color:{{ f.markColor }};width:14px;display:inline-block;text-align:center">{{ f.mark }}</span>
+              <span style="flex:1 1 auto;color:{{ f.nameColor }}">{{ f.file }}</span>
+              <span style="color:{{ f.accent }};font-size:11px">Level {{ f.n }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- briefing + guide entries -->
+      <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+        <div onClick="{{ goBriefing }}" style="cursor:pointer;border:2px solid var(--line);border-radius:15px;background:var(--hero);padding:18px 20px;box-shadow:0 6px 0 var(--shadow);display:flex;gap:14px;align-items:center" style-hover="border-color:var(--gold)">
+          <span style="font-size:30px">📜</span>
+          <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;margin-bottom:2px">The Briefing</div><div style="font-size:13px;color:var(--muted)">Is the "money machine" real? Read this before Level 1.</div></div>
+        </div>
+        <div onClick="{{ goGuide }}" style="cursor:pointer;border:2px solid var(--line);border-radius:15px;background:var(--hero);padding:18px 20px;box-shadow:0 6px 0 var(--shadow);display:flex;gap:14px;align-items:center" style-hover="border-color:var(--lime)">
+          <span style="font-size:30px">🛠</span>
+          <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;margin-bottom:2px">Field Guide</div><div style="font-size:13px;color:var(--muted)">Where to write code, getting unstuck, and what else to build.</div></div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== REWARDS VIEW ===== -->
+    <sc-if value="{{ isRewards }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted);margin-bottom:18px">◄ Back to Map</button>
+
+      <!-- balance banner -->
+      <div style="position:relative;overflow:hidden;border:2px solid var(--gold);border-radius:18px;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:26px 28px;margin-bottom:22px">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(420px 220px at 90% 10%,var(--glow-gold),transparent 70%);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <span style="font-size:44px;line-height:1">🪙</span>
+          <div style="flex:1 1 auto;min-width:160px">
+            <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);letter-spacing:.04em;margin-bottom:8px">XP&nbsp;SHOP</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1">Spend your XP, Max</div>
+          </div>
+          <div style="flex:0 0 auto;text-align:right">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Balance</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px;color:var(--gold);line-height:1.1">{{ coins }}<span style="font-size:16px;color:var(--muted)"> XP</span></div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px">earned {{ coinsEarned }} · spent {{ coinsSpent }}</div>
+          </div>
+        </div>
+        <p style="position:relative;margin:16px 0 0;font-size:13.5px;color:var(--ink2)">Every step you tick earns <b style="color:var(--gold)">100 XP</b> (capstone steps 150) — about <b style="color:var(--gold)">700 a week</b>. Cash it in for real treats: most weeks you can grab a small one, and the big day out is a save-up goal. Redeeming adds it to your claims list to show Dad, and spending never lowers your rank — so treat yourself. 😎</p>
+      </div>
+
+<!-- bonus quest -->
+      <div style="position:relative;overflow:hidden;border:2px solid var(--lime);border-radius:16px;background:var(--soft-lime);box-shadow:0 6px 0 var(--shadow);padding:18px 20px;margin-bottom:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:40px;line-height:1">🐔</span>
+        <div style="flex:1 1 220px;min-width:200px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--lime);letter-spacing:.04em;margin-bottom:8px">★ BONUS QUEST · OFF THE GRID ★</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;line-height:1.15">Build the Chicken Run — <span style="color:var(--lime)">£50</span></div>
+          <div style="font-size:13px;color:var(--ink2);margin-top:4px">Nothing to do with code! Build an actual chicken run in the garden, start to finish. Pull it off and there's a flat <b style="color:var(--lime)">£50 bonus</b> — no XP required.</div>
+        </div>
+        <button onClick="{{ claimChicken }}" style="cursor:pointer;flex:0 0 auto;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px;border:2px solid var(--lime);background:{{ chickBtnBg }};color:{{ chickBtnInk }};white-space:nowrap;box-shadow:0 4px 0 var(--shadow)">{{ chickBtnLabel }}</button>
+      </div>
+
+      <!-- shop grid -->
+      <div style="margin:0 0 14px;display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--ink)">THE&nbsp;STORE</span>
+        <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--line),transparent)"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+        <sc-for list="{{ rewardItems }}" as="r" hint-placeholder-count="9">
+          <div style="display:flex;flex-direction:column;border:2px solid {{ r.cardBorder }};border-radius:15px;background:var(--panel);padding:18px;box-shadow:0 6px 0 var(--shadow)">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+              <span style="font-size:34px;line-height:1">{{ r.icon }}</span>
+              <div style="flex:1 1 auto;min-width:0">
+                <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;line-height:1.15">{{ r.name }}</div>
+                <div style="font-size:12.5px;color:var(--muted)">{{ r.note }}</div>
+              </div>
+            </div>
+            <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:var(--gold);white-space:nowrap">🪙 {{ r.price }}</span>
+              <button onClick="{{ r.redeem }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:8px 14px;border-radius:9px;border:2px solid {{ r.cardBorder }};background:{{ r.btnBg }};color:{{ r.btnInk }};white-space:nowrap">{{ r.btnLabel }}</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- claims -->
+      <div style="margin:30px 0 14px;display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--ink)">YOUR&nbsp;CLAIMS</span>
+        <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--line),transparent)"></div>
+      </div>
+      <sc-if value="{{ hasClaims }}" hint-placeholder-val="{{ true }}">
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);overflow:hidden">
+        <sc-for list="{{ claims }}" as="c" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px dashed var(--line);flex-wrap:wrap">
+            <span style="font-size:24px">{{ c.icon }}</span>
+            <div style="flex:1 1 140px;min-width:120px">
+              <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;{{ c.nameStyle }}">{{ c.name }}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted)">{{ c.amount }} · {{ c.when }}</div>
+            </div>
+            <button onClick="{{ c.toggleGiven }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;border:2px solid var(--lime);background:{{ c.givenBg }};color:{{ c.givenInk }};white-space:nowrap">{{ c.givenLabel }}</button>
+            <button onClick="{{ c.undo }}" title="Undo & refund XP" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;padding:6px 11px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--muted);white-space:nowrap">↩ Undo</button>
+          </div>
+        </sc-for>
+        <div style="padding:10px 16px;font-size:12.5px;color:var(--muted)">Dad: tap <b style="color:var(--lime)">Mark given</b> once you've delivered a treat. <b>Undo</b> refunds the XP if something was redeemed by mistake.</div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ noClaims }}" hint-placeholder-val="{{ false }}">
+      <div style="border:2px dashed var(--line);border-radius:15px;background:var(--panel2);padding:24px;text-align:center;color:var(--muted);font-size:14px">No treats claimed yet. Clear some quests, then come spend that XP. 🍦</div>
+      </sc-if>
+
+    </div>
+    </sc-if>
+
+    <!-- ===== BRIEFING VIEW ===== -->
+    <sc-if value="{{ isBriefing }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted);margin-bottom:18px">◄ Back to Map</button>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+        <span style="font-size:30px">📜</span>
+        <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1">The Briefing</h1>
+      </div>
+      <p style="margin:0 0 24px;color:var(--muted);font-size:15px;max-width:640px">Read this before Level 1, Max. Two minutes that decide whether the next six weeks are worth it.</p>
+
+      <!-- feasibility -->
+      <div style="border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:24px 26px;margin-bottom:18px">
+        <h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">Is the "automated money machine" actually real?</h2>
+        <p style="margin:0 0 16px;color:var(--muted);font-size:14px">Short version, before anyone spends six weeks chasing a myth.</p>
+
+        <div style="border-left:5px solid var(--lime);background:var(--soft-lime);border-radius:0 12px 12px 0;padding:15px 18px;margin:12px 0">
+          <h4 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-size:16px;color:var(--lime)">✅ As a learning project: brilliant. One of the best you could pick.</h4>
+          <p style="margin:0;font-size:14.5px;color:var(--ink2)">It forces you to touch nearly every skill that matters in modern software: pulling data from the web, calling APIs, cleaning and comparing data, adding an AI layer for judgement, and wiring it together so it runs by itself. You finish with a real portfolio piece and genuine intuition for how AI systems are built.</p>
+        </div>
+
+        <div style="border-left:5px solid var(--warn);background:var(--soft-warn);border-radius:0 12px 12px 0;padding:15px 18px;margin:12px 0">
+          <h4 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif;font-size:16px;color:var(--warn)">⚠️ As a hands-off "prints money while you sleep" machine: no — and that's worth knowing too.</h4>
+          <p style="margin:0 0 8px;font-size:14.5px;color:var(--ink2)"><b>Fully autonomous</b> find → buy → list → fulfil → profit, with real money and zero humans, isn't realistically buildable by a beginner in six weeks — and parts break platform rules:</p>
+          <p style="margin:6px 0;font-size:13.5px;color:var(--muted)">• <b>Amazon</b> explicitly <b>prohibits</b> the classic "buy it cheaper elsewhere and have them ship to the customer" model. Breaking this gets accounts suspended.</p>
+          <p style="margin:6px 0;font-size:13.5px;color:var(--muted)">• Selling accounts and payment processing need an adult (18+). So <b>Dad holds the account and approves every purchase and listing</b> — exactly the plan here.</p>
+          <p style="margin:6px 0;font-size:13.5px;color:var(--muted)">• Real margins are thin and competition is fierce. Treat any profit as a bonus, not the point.</p>
+        </div>
+
+        <div style="border-left:5px solid var(--cyan);background:var(--soft-cyan);border-radius:0 12px 12px 0;padding:15px 18px;margin:12px 0">
+          <h4 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-size:16px;color:var(--cyan)">🎯 The sweet spot we're building toward</h4>
+          <p style="margin:0;font-size:14.5px;color:var(--ink2)">An <b>AI-assisted decision &amp; automation pipeline</b> that does ~80% of the work — research, price comparison, demand scoring, listing copy, orchestration — and hands the money actions to a human to approve. Feasible, legal, genuinely useful, and it teaches you everything. You'll use <b>eBay's free developer sandbox</b> as a safe playground and <b>Dad's n8n server</b> as the automation backbone.</p>
+        </div>
+      </div>
+
+      <!-- money -->
+      <div style="border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:24px 26px;margin-bottom:18px">
+        <h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">"But could I actually make money?" 💸</h2>
+        <p style="margin:0 0 18px;color:var(--muted);font-size:14px">Straight answer: this exact project probably won't make <em>you</em> rich. But people your age really do make money with these exact skills — almost every one started with one small project, just like this.</p>
+
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--magenta);letter-spacing:.04em;margin:6px 0 12px">REAL PEOPLE WHO STARTED YOUNG</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:12px">
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Zach Yadegari — Cal AI</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--lime);white-space:nowrap">~$30M/yr</span></div>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink2)">Built an app that works out calories from a photo of your food, using AI — now ~$30M a year. Before that, at ~14–15, he built and sold a gaming site for ~$100,000.</p>
+            <p style="margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)"><b style="color:var(--magenta)">Notice:</b> it's an AI app — exactly what you're about to learn — and he started young with something small.</p>
+          </div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Robert Nay — Bubble Ball</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--lime);white-space:nowrap">16M downloads</span></div>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink2)">At 14 he built a physics puzzle game. It hit #1 in the App Store — ahead of Angry Birds at the time — and passed 16 million downloads.</p>
+            <p style="margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)"><b style="color:var(--magenta)">Notice:</b> his first real game, made at exactly your age, from scratch.</p>
+          </div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Roblox creators</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--lime);white-space:nowrap">$1.5B in 2025</span></div>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink2)">Roblox paid creators about $1.5 billion in 2025, and some teen game-makers genuinely earn millions. Reality check: the typical creator earns ~$1,440 a year — the millionaires are the rare top.</p>
+            <p style="margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)"><b style="color:var(--magenta)">Notice:</b> big opportunity, but most earn modest amounts. The skill compounds, not one lucky hit.</p>
+          </div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">17-yr-old, Notion templates</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--lime);white-space:nowrap">$500k+</span></div>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink2)">Made over half a million dollars selling digital templates on Gumroad — things you build once and sell over and over, for almost no cost per copy.</p>
+            <p style="margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)"><b style="color:var(--magenta)">Notice:</b> you don't need a giant app. A small, genuinely useful thing sold many times is plenty.</p>
+          </div>
+        </div>
+
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--lime);letter-spacing:.04em;margin:22px 0 12px">REALISTIC WAYS YOU COULD EARN YOUR FIRST £</div>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--ink2)">Forget the millions for a second. Earning your first £50–£500 from something you built is completely realistic — and these all use skills from this bootcamp. (Dad sets up any accounts and handles payments.)</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:10px">
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">Build little automations <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 6px;margin-left:4px">Level 5</span></div><div style="font-size:13px;color:var(--muted)">Small businesses pay for "when X happens, do Y" flows. New freelancers charge ~$50–150 for a simple workflow. You already have an n8n server — a real head start.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">Sell a small digital product <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px;margin-left:4px">Wks 1–4</span></div><div style="font-size:13px;color:var(--muted)">Package a handy script, a template, or a tiny tool and sell it on a site like Gumroad. Build once, sell many times.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">Make a game or simple app <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px;margin-left:4px">stretch</span></div><div style="font-size:13px;color:var(--muted)">Roblox (Lua) or a basic phone app. Dad holds the developer/store account; you build the thing.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">One paid micro-project <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 6px;margin-left:4px">easiest £</span></div><div style="font-size:13px;color:var(--muted)">Build a price-watcher or small automation for a family friend's shop for £20–50. That first bit of money you earned yourself is the real confidence unlock.</div></div>
+        </div>
+        <div style="margin-top:16px;font-size:13px;color:var(--muted);background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:11px 14px">The honest truth: most people don't make millions, and headline stories are the rare exceptions. But your first bit of real money from something you built? Thousands of teenagers do that every year — and you can too. The biggest prize isn't pocket money anyway: Python, AI and automation are some of the best-paid skills in the world. Notice the pattern in every story — they all started with <b style="color:var(--ink)">one small project</b>. This is yours.</div>
+      </div>
+
+      <!-- big idea -->
+      <div style="border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:24px 26px">
+        <h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">The thread running through all six levels</h2>
+        <p style="margin:0 0 16px;font-size:14.5px;color:var(--ink2)"><b>When do you use deterministic code, an AI agent, or a no-code automation?</b> This is the single most valuable judgement a young builder can develop right now — and the whole quest teaches it by example. Every project is colour-tagged so the distinction becomes second nature:</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px">
+          <div style="border:2px solid var(--cyan);border-radius:12px;background:var(--soft-cyan);padding:13px 15px"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--cyan);margin-bottom:8px">DETERMINISTIC CODE</div><div style="font-size:13px;color:var(--ink2)">Same input → same output. Maths, fees, rules, parsing. Reliable &amp; precise.</div></div>
+          <div style="border:2px solid var(--magenta);border-radius:12px;background:var(--soft-magenta);padding:13px 15px"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--magenta);margin-bottom:8px">AI / AGENT</div><div style="font-size:13px;color:var(--ink2)">Judgement, fuzzy data, language. Flexible but not 100% repeatable.</div></div>
+          <div style="border:2px solid var(--lime);border-radius:12px;background:var(--soft-lime);padding:13px 15px"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--lime);margin-bottom:8px">NO-CODE AUTOMATION</div><div style="font-size:13px;color:var(--ink2)">Glue &amp; triggers (n8n). "When X happens, do Y."</div></div>
+        </div>
+        <div style="border-left:4px solid var(--magenta);background:var(--soft-magenta);border-radius:0 10px 10px 0;padding:13px 16px;font-size:13.8px;color:var(--ink2)"><b style="color:var(--magenta)">Rule of thumb you'll learn:</b> use AI to <em>reason</em> (is this product appealing? write a good title), use deterministic code to <em>enforce</em> (is the margin above 25%? — never let an AI do your maths), and use automation to <em>connect</em> (a sale happened → alert Dad to order the stock).</div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== LEVEL 1 ===== -->
+    <sc-if value="{{ isW1 }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+        <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted)">◄ Quest Map</button>
+        <button onClick="{{ goW2 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--blue);background:transparent;color:var(--blue)">Level 2 ▶</button>
+      </div>
+
+      <div style="position:relative;overflow:hidden;border:2px solid var(--cyan);border-radius:18px;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:26px 28px;margin-bottom:18px">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(420px 220px at 88% 0%,var(--glow-cyan),transparent 70%);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <div style="flex:0 0 auto;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--cyan);background:var(--panel2);box-shadow:0 0 18px var(--glow-cyan)"><span style="font-family:'Press Start 2P',monospace;font-size:20px;color:var(--cyan)">1</span></div>
+          <div style="flex:1 1 240px;min-width:200px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px">Level 1 · Python · Git · CLI</div>
+            <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.1">Foundations &amp; the Toolbox</h1>
+            <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink2);font-style:italic">"Make the computer do something useful — and reliably."</p>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:var(--soft-lime);border:2px solid var(--lime);border-radius:12px;padding:13px 16px">
+          <span style="font-size:22px;line-height:1">🏆</span>
+          <div style="font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">Boss reward:</b> your first real, working tool — a Profit Calculator you can run and actually use. Small, but it's <em>yours</em>, and it's the first brick of the final machine.</div>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--blue);border-radius:13px;background:var(--panel);box-shadow:0 5px 0 var(--shadow);padding:14px 18px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:22px;line-height:1">📍</span>
+        <div style="font-size:14px;color:var(--ink2)"><b style="color:var(--blue)">Your starting point:</b> you're already on <b>Time To Code Level 1</b> and writing Python in <b>IDLE</b> — that's a perfect start. IDLE is totally fine for these first quests, so don't feel you must switch right away. When you're ready for the "real" editor, the walkthrough below sets up <b>VS Code</b> step by step.</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:16px">
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--cyan);margin-bottom:12px">WHAT YOU'LL LEARN</div>
+          <p style="margin:0;font-size:14.5px;color:var(--ink2)">Solidify the basics you're starting on: variables, loops, functions, lists &amp; dictionaries, reading/writing files. Set up a real developer environment — VS Code, Python, the terminal, and Git/GitHub so every project is saved and versioned.</p>
+          <div style="margin-top:14px;border-left:4px solid var(--cyan);background:var(--soft-cyan);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13.5px;color:var(--ink2)"><span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 7px;margin-right:8px">DETERMINISTIC</span>Everything this week is deterministic: run it twice, get the same answer. That predictability is a <b style="color:var(--ink)">feature</b> — and the reason we keep all the money maths in plain code later, never in an AI.</div>
+        </div>
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:12px">MISSION</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:6px">becomes the system's "should I buy this?" engine</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px">💰 Profit Calculator</div>
+          <p style="margin:0;font-size:14px;color:var(--ink2)">Type in a buy price, target sell price, platform fees and shipping → it returns the margin, the profit, and a clear "worth it / skip it" verdict. Pure rules and maths. This exact logic gets reused in the capstone.</p>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:13px;background:var(--panel2);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:22px;line-height:1">📁</span>
+        <div style="font-size:13.5px;color:var(--ink2)">Save this week's work as <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">{{ currentFile }}</code> inside your <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">summer-build-quest/</code> folder — the one project you build up all summer.</div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:18px 20px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:{{ accent }}">STEP-BY-STEP</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)">{{ stepXpLabel }} 🪙</div>
+        </div>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Tap a step to open its instructions. Tick each one as you finish it — clear them all and the level's done. 💾 Save your code as you go.</p>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+          <div style="display:flex;gap:12px;align-items:flex-start;border-bottom:1px dashed var(--line)">
+            <div onClick="{{ s.toggle }}" style="cursor:pointer;flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid {{ s.boxBorder }};background:{{ s.boxBg }};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:14px;font-weight:700;margin-top:9px">{{ s.tick }}</div>
+            <details style="flex:1 1 auto;min-width:0">
+              <summary style="cursor:pointer;padding:9px 0;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:{{ accent }}">{{ s.n }}</span><span style="flex:1 1 auto">{{ s.title }}</span><span style="color:var(--muted);font-size:12px">open ▾</span></summary>
+              <div style="padding:0 0 14px 2px">{{ s.detail }}</div>
+              <button onClick="{{ s.help }}" style="cursor:pointer;margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:9px;border:2px solid var(--magenta);background:var(--soft-magenta);color:var(--magenta)">🤖 Stuck? Ask Bit for a nudge</button>
+            </details>
+          </div>
+        </sc-for>
+        <sc-if value="{{ levelComplete }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:2px solid var(--lime);background:var(--soft-lime);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">✓ LEVEL CLEAR!</b> Every step ticked and your XP is banked. Save your file, commit it, and move on.</div>
+        </sc-if>
+      </div>
+
+      <div onClick="{{ goGuide }}" style="cursor:pointer;border:2px solid var(--line);border-radius:13px;background:var(--panel);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center" style-hover="border-color:var(--lime)"><span style="font-size:20px">🛟</span><div style="font-size:13.5px;color:var(--ink2)"><b>Stuck?</b> Open the <b style="color:var(--lime)">Field Guide</b> — the 20-minute rule, where to write code, and keeping your API keys safe.</div></div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px;margin-bottom:16px">
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--cyan);margin-bottom:14px">POWER-UPS · RESOURCES</div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div><a href="https://time2code.today/home/python-level-1" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Time To Code — Levels 1 &amp; 2 (your core course)</a> <span style="font-size:13px;color:var(--muted)">— the exact Python the calculator needs; start here.</span></div>
+          <div><a href="https://code.visualstudio.com/docs/python/python-tutorial" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">VS Code — Python setup tutorial</a> <span style="font-size:13px;color:var(--muted)">— official, gets the environment right.</span></div>
+          <div><a href="https://docs.github.com/en/get-started/start-your-journey/hello-world" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">GitHub — Hello World / Git basics</a> <span style="font-size:13px;color:var(--muted)">— save and version your work from day one.</span></div>
+          <div><a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Optional deep-dive: Harvard CS50P</a> <span style="font-size:13px;color:var(--muted)">— only if you want much more depth later; not needed for this project.</span></div>
+        </div>
+      </div>
+
+      <details style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);overflow:hidden;margin-bottom:24px">
+        <summary style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--cyan)">📖 Deeper reference — jargon, extra reading &amp; "if you get stuck"<span style="margin-left:auto;color:var(--muted);font-size:13px">tap to open ▾</span></summary>
+        <div style="padding:4px 22px 22px;border-top:1px solid var(--line)">{{ walkthrough }}</div>
+      </details>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:30px">
+        <button onClick="{{ goW2 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:10px 18px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);box-shadow:0 4px 0 var(--shadow)">Next: Level 2 — Data &amp; APIs ▶</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== LEVEL 2 ===== -->
+    <sc-if value="{{ isW2 }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+        <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted)">◄ Quest Map</button>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{ goW1 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--cyan);background:transparent;color:var(--cyan)">◄ Level 1</button>
+          <button onClick="{{ goW3 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--teal);background:transparent;color:var(--teal)">Level 3 ▶</button>
+        </div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;border:2px solid var(--blue);border-radius:18px;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:26px 28px;margin-bottom:18px">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(420px 220px at 88% 0%,var(--glow-blue),transparent 70%);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <div style="flex:0 0 auto;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--blue);background:var(--panel2);box-shadow:0 0 18px var(--glow-blue)"><span style="font-family:'Press Start 2P',monospace;font-size:20px;color:var(--blue)">2</span></div>
+          <div style="flex:1 1 240px;min-width:200px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:4px">Level 2 · requests · JSON · APIs</div>
+            <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.1">Data &amp; APIs</h1>
+            <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink2);font-style:italic">"Get real data off the internet, cleanly."</p>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:var(--soft-lime);border:2px solid var(--lime);border-radius:12px;padding:13px 16px">
+          <span style="font-size:22px;line-height:1">🏆</span>
+          <div style="font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">Boss reward:</b> a live price feed — your code reaches out to the internet and pulls real data into a spreadsheet on its own. Genuinely exciting the first time it works.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:16px">
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--blue);margin-bottom:12px">WHAT YOU'LL LEARN</div>
+          <p style="margin:0;font-size:14.5px;color:var(--ink2)">What an API is and why it's the polite, reliable way to get data. HTTP requests with the requests library, reading JSON, handling API keys and rate limits, and saving results to CSV. Register for the eBay developer sandbox (Dad helps create the account) — a free, fake-money environment to experiment in.</p>
+          <div style="margin-top:14px;border-left:4px solid var(--cyan);background:var(--soft-cyan);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13.5px;color:var(--ink2)"><span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 7px;margin-right:8px">DETERMINISTIC</span>APIs hand back tidy, structured data, so parsing it is deterministic and dependable. Lesson: <b style="color:var(--ink)">if a site offers an API, always prefer it over scraping.</b></div>
+        </div>
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:12px">MISSION</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:6px">becomes the "price watcher"</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px">📈 Price Watcher</div>
+          <p style="margin:0;font-size:14px;color:var(--ink2)">A script that calls an API (start with a free public one, then the eBay sandbox), pulls item prices, and logs them to a CSV with a timestamp. Run it a few days running and you've got a price-history dataset.</p>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:13px;background:var(--panel2);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:22px;line-height:1">📁</span>
+        <div style="font-size:13.5px;color:var(--ink2)">Save this week's work as <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">{{ currentFile }}</code> inside your <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">summer-build-quest/</code> folder — the one project you build up all summer.</div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:18px 20px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:{{ accent }}">STEP-BY-STEP</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)">{{ stepXpLabel }} 🪙</div>
+        </div>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Tap a step to open its instructions. Tick each one as you finish it — clear them all and the level's done. 💾 Save your code as you go.</p>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+          <div style="display:flex;gap:12px;align-items:flex-start;border-bottom:1px dashed var(--line)">
+            <div onClick="{{ s.toggle }}" style="cursor:pointer;flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid {{ s.boxBorder }};background:{{ s.boxBg }};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:14px;font-weight:700;margin-top:9px">{{ s.tick }}</div>
+            <details style="flex:1 1 auto;min-width:0">
+              <summary style="cursor:pointer;padding:9px 0;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:{{ accent }}">{{ s.n }}</span><span style="flex:1 1 auto">{{ s.title }}</span><span style="color:var(--muted);font-size:12px">open ▾</span></summary>
+              <div style="padding:0 0 14px 2px">{{ s.detail }}</div>
+              <button onClick="{{ s.help }}" style="cursor:pointer;margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:9px;border:2px solid var(--magenta);background:var(--soft-magenta);color:var(--magenta)">🤖 Stuck? Ask Bit for a nudge</button>
+            </details>
+          </div>
+        </sc-for>
+        <sc-if value="{{ levelComplete }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:2px solid var(--lime);background:var(--soft-lime);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">✓ LEVEL CLEAR!</b> Every step ticked and your XP is banked. Save your file, commit it, and move on.</div>
+        </sc-if>
+      </div>
+
+      <div onClick="{{ goGuide }}" style="cursor:pointer;border:2px solid var(--line);border-radius:13px;background:var(--panel);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center" style-hover="border-color:var(--lime)"><span style="font-size:20px">🛟</span><div style="font-size:13.5px;color:var(--ink2)"><b>Stuck?</b> Open the <b style="color:var(--lime)">Field Guide</b> — the 20-minute rule, where to write code, and keeping your API keys safe.</div></div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px;margin-bottom:16px">
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--blue);margin-bottom:14px">POWER-UPS · RESOURCES</div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div><a href="https://realpython.com/python-requests/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Real Python — the requests library</a> <span style="font-size:13px;color:var(--muted)">— clear, thorough intro to talking to APIs.</span></div>
+          <div><a href="https://developer.ebay.com/develop/tools/sandbox" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">eBay Developers — Sandbox overview</a> <span style="font-size:13px;color:var(--muted)">— free, risk-free environment to test listings &amp; buying.</span></div>
+          <div><a href="https://developer.ebay.com/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">eBay Developers Program — sign up &amp; API keys</a> <span style="font-size:13px;color:var(--muted)">— approval usually within a day.</span></div>
+          <div><a href="https://github.com/public-apis/public-apis" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Public APIs — huge free directory</a> <span style="font-size:13px;color:var(--muted)">— pick a fun one to practise on first.</span></div>
+          <div><a href="https://keepa.com/#!api" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Keepa API (Amazon price &amp; sales-rank history)</a> <span style="font-size:13px;color:var(--muted)">— optional/paid; great example of "high-churn" demand data for later.</span></div>
+        </div>
+      </div>
+
+      <details style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);overflow:hidden;margin-bottom:24px">
+        <summary style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--blue)">📖 Deeper reference — jargon, extra reading &amp; "if you get stuck"<span style="margin-left:auto;color:var(--muted);font-size:13px">tap to open ▾</span></summary>
+        <div style="padding:4px 22px 22px;border-top:1px solid var(--line)">{{ walkthrough }}</div>
+      </details>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:30px">
+        <button onClick="{{ goW3 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:10px 18px;border-radius:10px;border:2px solid var(--teal);background:var(--teal);color:var(--bg);box-shadow:0 4px 0 var(--shadow)">Next: Level 3 — Web Scraping ▶</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== LEVEL 3 ===== -->
+    <sc-if value="{{ isW3 }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+        <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted)">◄ Quest Map</button>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{ goW2 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--blue);background:transparent;color:var(--blue)">◄ Level 2</button>
+          <button onClick="{{ goW4 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--magenta);background:transparent;color:var(--magenta)">Level 4 ▶</button>
+        </div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;border:2px solid var(--teal);border-radius:18px;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:26px 28px;margin-bottom:18px">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(420px 220px at 88% 0%,var(--glow-teal),transparent 70%);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <div style="flex:0 0 auto;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--teal);background:var(--panel2);box-shadow:0 0 18px var(--glow-teal)"><span style="font-family:'Press Start 2P',monospace;font-size:20px;color:var(--teal)">3</span></div>
+          <div style="flex:1 1 240px;min-width:200px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:4px">Level 3 · BeautifulSoup · HTML · ethics</div>
+            <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.1">Web Scraping — finding the cheap stuff</h1>
+            <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink2);font-style:italic">"When there's no API, gather data responsibly."</p>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:var(--soft-lime);border:2px solid var(--lime);border-radius:12px;padding:13px 16px">
+          <span style="font-size:22px;line-height:1">🏆</span>
+          <div style="font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">Boss reward:</b> a bargain-hunting scraper that builds its own dataset of products and prices — it feels a little bit like a superpower the first time it fills a file by itself.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:16px">
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--teal);margin-bottom:12px">WHAT YOU'LL LEARN</div>
+          <p style="margin:0;font-size:14.5px;color:var(--ink2)">How web pages are structured (HTML), and how to extract data with requests + BeautifulSoup. Crucially: the ethics and rules — checking robots.txt and Terms of Service, adding delays so you don't hammer servers, identifying your scraper honestly, and never scraping personal or copyrighted data.</p>
+          <div style="margin-top:14px;border-left:4px solid var(--teal);background:var(--soft-cyan);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13.5px;color:var(--ink2)"><span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--teal);border:1px solid var(--teal);border-radius:5px;padding:1px 7px;margin-right:6px">DETERMINISTIC</span><span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--magenta);border:1px solid var(--magenta);border-radius:5px;padding:1px 7px;margin-right:8px">SETS UP AI</span>Scrapers are deterministic rules — and brittle: change the website and the scraper breaks. Feeling that fragility is exactly why next week's AI layer is so useful for messy, inconsistent data.</div>
+        </div>
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:12px">MISSION</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:6px">the "bargain finder"</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px">🔎 Bargain Finder</div>
+          <p style="margin:0;font-size:14px;color:var(--ink2)">Practise on a scraping-friendly sandbox site first, then carefully on a real source: collect product names + prices into a structured dataset. Cross-reference with Week 2's price data to flag items that look cheap-to-source vs. sell-high.</p>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:13px;background:var(--panel2);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:22px;line-height:1">📁</span>
+        <div style="font-size:13.5px;color:var(--ink2)">Save this week's work as <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">{{ currentFile }}</code> inside your <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">summer-build-quest/</code> folder — the one project you build up all summer.</div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:18px 20px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:{{ accent }}">STEP-BY-STEP</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)">{{ stepXpLabel }} 🪙</div>
+        </div>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Tap a step to open its instructions. Tick each one as you finish it — clear them all and the level's done. 💾 Save your code as you go.</p>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+          <div style="display:flex;gap:12px;align-items:flex-start;border-bottom:1px dashed var(--line)">
+            <div onClick="{{ s.toggle }}" style="cursor:pointer;flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid {{ s.boxBorder }};background:{{ s.boxBg }};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:14px;font-weight:700;margin-top:9px">{{ s.tick }}</div>
+            <details style="flex:1 1 auto;min-width:0">
+              <summary style="cursor:pointer;padding:9px 0;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:{{ accent }}">{{ s.n }}</span><span style="flex:1 1 auto">{{ s.title }}</span><span style="color:var(--muted);font-size:12px">open ▾</span></summary>
+              <div style="padding:0 0 14px 2px">{{ s.detail }}</div>
+              <button onClick="{{ s.help }}" style="cursor:pointer;margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:9px;border:2px solid var(--magenta);background:var(--soft-magenta);color:var(--magenta)">🤖 Stuck? Ask Bit for a nudge</button>
+            </details>
+          </div>
+        </sc-for>
+        <sc-if value="{{ levelComplete }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:2px solid var(--lime);background:var(--soft-lime);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">✓ LEVEL CLEAR!</b> Every step ticked and your XP is banked. Save your file, commit it, and move on.</div>
+        </sc-if>
+      </div>
+
+      <div onClick="{{ goGuide }}" style="cursor:pointer;border:2px solid var(--line);border-radius:13px;background:var(--panel);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center" style-hover="border-color:var(--lime)"><span style="font-size:20px">🛟</span><div style="font-size:13.5px;color:var(--ink2)"><b>Stuck?</b> Open the <b style="color:var(--lime)">Field Guide</b> — the 20-minute rule, where to write code, and keeping your API keys safe.</div></div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px;margin-bottom:16px">
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--teal);margin-bottom:14px">POWER-UPS · RESOURCES</div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div><a href="https://realpython.com/beautiful-soup-web-scraper-python/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Real Python — Build a web scraper with BeautifulSoup</a> <span style="font-size:13px;color:var(--muted)">— step-by-step, beginner-paced.</span></div>
+          <div><a href="https://www.scrapingbee.com/blog/python-web-scraping-beautiful-soup/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">ScrapingBee — BeautifulSoup tutorial</a> <span style="font-size:13px;color:var(--muted)">— clear examples of find / find_all.</span></div>
+          <div><a href="https://www.datacamp.com/blog/ethical-web-scraping" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">DataCamp — Ethical web scraping</a> <span style="font-size:13px;color:var(--muted)">— the rules of the road; read this <em>before</em> scraping anything real.</span></div>
+          <div><a href="https://books.toscrape.com/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">books.toscrape.com</a> <span style="font-size:13px;color:var(--muted)">— a site that exists specifically for safe scraping practice.</span></div>
+        </div>
+      </div>
+
+      <details style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);overflow:hidden;margin-bottom:24px">
+        <summary style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--teal)">📖 Deeper reference — jargon, extra reading &amp; "if you get stuck"<span style="margin-left:auto;color:var(--muted);font-size:13px">tap to open ▾</span></summary>
+        <div style="padding:4px 22px 22px;border-top:1px solid var(--line)">{{ walkthrough }}</div>
+      </details>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:30px">
+        <button onClick="{{ goW4 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:10px 18px;border-radius:10px;border:2px solid var(--magenta);background:var(--magenta);color:var(--bg);box-shadow:0 4px 0 var(--shadow)">Next: Level 4 — How AI Works ▶</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== LEVEL 4 ===== -->
+    <sc-if value="{{ isW4 }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+        <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted)">◄ Quest Map</button>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{ goW3 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--teal);background:transparent;color:var(--teal)">◄ Level 3</button>
+          <button onClick="{{ goW5 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--violet);background:transparent;color:var(--violet)">Level 5 ▶</button>
+        </div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;border:2px solid var(--magenta);border-radius:18px;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:26px 28px;margin-bottom:18px">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(420px 220px at 88% 0%,var(--glow-magenta),transparent 70%);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <div style="flex:0 0 auto;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--magenta);background:var(--panel2);box-shadow:0 0 18px var(--glow-magenta)"><span style="font-family:'Press Start 2P',monospace;font-size:20px;color:var(--magenta)">4</span></div>
+          <div style="flex:1 1 240px;min-width:200px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);margin-bottom:4px">Level 4 · LLMs · prompts · JSON</div>
+            <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.1">How AI Works + your first LLM</h1>
+            <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink2);font-style:italic">"Add a brain — and learn when not to trust it."</p>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:var(--soft-lime);border:2px solid var(--lime);border-radius:12px;padding:13px 16px">
+          <span style="font-size:22px;line-height:1">🏆</span>
+          <div style="font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">Boss reward:</b> an AI that reads your own scraped data and writes listing titles and descriptions — the moment the project feels genuinely smart.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:16px">
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--magenta);margin-bottom:12px">WHAT YOU'LL LEARN</div>
+          <p style="margin:0;font-size:14.5px;color:var(--ink2)">What a large language model really is (predicting the next token), why it's <b style="color:var(--ink)">probabilistic, not deterministic</b>, and what that means in practice. Then: call an LLM from Python, write good prompts, and get structured (JSON) output you can use in code. This is the heart of the deterministic-vs-AI lesson.</p>
+          <div style="margin-top:14px;border-left:4px solid var(--magenta);background:var(--soft-magenta);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13.5px;color:var(--ink2)"><span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--magenta);border:1px solid var(--magenta);border-radius:5px;padding:1px 7px;margin-right:8px">AI / AGENT</span>Run the same prompt twice and you may get different answers. That's <b style="color:var(--ink)">perfect</b> for judgement ("rate this product's appeal 1–10", "write a punchy title") and <b style="color:var(--ink)">terrible</b> for maths and rules. So: LLM for the fuzzy stuff, Level-1 code for the numbers.</div>
+        </div>
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:12px">MISSION</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:6px">the "product analyst"</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px">🧠 AI Product Analyst</div>
+          <p style="margin:0;font-size:14px;color:var(--ink2)">Feed your scraped items to an LLM. It classifies each (category, evergreen vs. fad, appeal score) and drafts a listing title + description. The <em>profit maths stays in your Level-1 calculator</em> — the AI never touches the numbers. Side-by-side, the difference clicks.</p>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:13px;background:var(--panel2);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:22px;line-height:1">📁</span>
+        <div style="font-size:13.5px;color:var(--ink2)">Save this week's work as <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">{{ currentFile }}</code> inside your <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">summer-build-quest/</code> folder — the one project you build up all summer.</div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:18px 20px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:{{ accent }}">STEP-BY-STEP</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)">{{ stepXpLabel }} 🪙</div>
+        </div>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Tap a step to open its instructions. Tick each one as you finish it — clear them all and the level's done. 💾 Save your code as you go.</p>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+          <div style="display:flex;gap:12px;align-items:flex-start;border-bottom:1px dashed var(--line)">
+            <div onClick="{{ s.toggle }}" style="cursor:pointer;flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid {{ s.boxBorder }};background:{{ s.boxBg }};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:14px;font-weight:700;margin-top:9px">{{ s.tick }}</div>
+            <details style="flex:1 1 auto;min-width:0">
+              <summary style="cursor:pointer;padding:9px 0;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:{{ accent }}">{{ s.n }}</span><span style="flex:1 1 auto">{{ s.title }}</span><span style="color:var(--muted);font-size:12px">open ▾</span></summary>
+              <div style="padding:0 0 14px 2px">{{ s.detail }}</div>
+              <button onClick="{{ s.help }}" style="cursor:pointer;margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:9px;border:2px solid var(--magenta);background:var(--soft-magenta);color:var(--magenta)">🤖 Stuck? Ask Bit for a nudge</button>
+            </details>
+          </div>
+        </sc-for>
+        <sc-if value="{{ levelComplete }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:2px solid var(--lime);background:var(--soft-lime);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">✓ LEVEL CLEAR!</b> Every step ticked and your XP is banked. Save your file, commit it, and move on.</div>
+        </sc-if>
+      </div>
+
+      <div onClick="{{ goGuide }}" style="cursor:pointer;border:2px solid var(--line);border-radius:13px;background:var(--panel);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center" style-hover="border-color:var(--lime)"><span style="font-size:20px">🛟</span><div style="font-size:13.5px;color:var(--ink2)"><b>Stuck?</b> Open the <b style="color:var(--lime)">Field Guide</b> — the 20-minute rule, where to write code, and keeping your API keys safe.</div></div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px;margin-bottom:16px">
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--magenta);margin-bottom:14px">POWER-UPS · RESOURCES</div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div><a href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Andrej Karpathy — Intro to Large Language Models (1 hr)</a> <span style="font-size:13px;color:var(--muted)">— the clearest beginner explainer there is.</span></div>
+          <div><a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">3Blue1Brown — Neural Networks series</a> <span style="font-size:13px;color:var(--muted)">— beautiful visual intuition for what's under the hood.</span></div>
+          <div><a href="https://docs.claude.com/en/docs/get-started" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Anthropic (Claude) API — getting started</a> <span style="font-size:13px;color:var(--muted)">— official quickstart with Python examples.</span></div>
+          <div><a href="https://github.com/cheahjs/free-llm-api-resources" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Free LLM API resources (community list)</a> <span style="font-size:13px;color:var(--muted)">— find a free/low-cost model to learn on.</span></div>
+          <div><a href="https://www.salesforce.com/blog/deterministic-ai/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">"When to script, when to set free"</a> <span style="font-size:13px;color:var(--muted)">— accessible take on rules vs. AI; reinforces the week's theme.</span></div>
+        </div>
+      </div>
+
+      <details style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);overflow:hidden;margin-bottom:24px">
+        <summary style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--magenta)">📖 Deeper reference — jargon, extra reading &amp; "if you get stuck"<span style="margin-left:auto;color:var(--muted);font-size:13px">tap to open ▾</span></summary>
+        <div style="padding:4px 22px 22px;border-top:1px solid var(--line)">{{ walkthrough }}</div>
+      </details>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:30px">
+        <button onClick="{{ goW5 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:10px 18px;border-radius:10px;border:2px solid var(--violet);background:var(--violet);color:var(--bg);box-shadow:0 4px 0 var(--shadow)">Next: Level 5 — Agents &amp; Automation ▶</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== LEVEL 5 ===== -->
+    <sc-if value="{{ isW5 }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+        <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted)">◄ Quest Map</button>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{ goW4 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--magenta);background:transparent;color:var(--magenta)">◄ Level 4</button>
+          <button onClick="{{ goW6 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--gold);background:transparent;color:var(--gold)">Level 6 ▶</button>
+        </div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;border:2px solid var(--violet);border-radius:18px;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:26px 28px;margin-bottom:18px">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(420px 220px at 88% 0%,var(--glow-violet),transparent 70%);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <div style="flex:0 0 auto;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--violet);background:var(--panel2);box-shadow:0 0 18px var(--glow-violet)"><span style="font-family:'Press Start 2P',monospace;font-size:20px;color:var(--violet)">5</span></div>
+          <div style="flex:1 1 240px;min-width:200px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin-bottom:4px">Level 5 · agent loop · n8n</div>
+            <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.1">Agents &amp; Automation glue</h1>
+            <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink2);font-style:italic">"Make it act on its own — with code <em>and</em> with n8n."</p>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:var(--soft-lime);border:2px solid var(--lime);border-radius:12px;padding:13px 16px">
+          <span style="font-size:22px;line-height:1">🏆</span>
+          <div style="font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">Boss reward:</b> a bot that researches products on its own <em>and</em> an n8n flow that pings your phone automatically when a bargain appears. This is the "it runs without me" moment.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:16px">
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--violet);margin-bottom:12px">WHAT YOU'LL LEARN</div>
+          <p style="margin:0;font-size:14.5px;color:var(--ink2)">Two big ideas. <b style="color:var(--ink)">(a) AI agents:</b> the simple loop where the LLM picks a tool, your code runs it, and it repeats until the goal is met (this is "tool calling" / the ReAct pattern — it fits in ~60 lines, no heavy frameworks). <b style="color:var(--ink)">(b) No-code automation:</b> using your existing n8n server to build trigger-based flows — "when this happens, do that" — and feeling where that beats writing code.</p>
+          <div style="margin-top:14px;border-left:4px solid var(--violet);background:var(--soft-magenta);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13.5px;color:var(--ink2)"><span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--magenta);border:1px solid var(--magenta);border-radius:5px;padding:1px 7px;margin-right:6px">AGENT</span><span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 7px;margin-right:8px">AUTOMATION</span>Now the full judgement matures: a one-off task → a simple script; a "when X, do Y" trigger → n8n; an open-ended, multi-step research task → an agent. Same goal, three tools — pick deliberately.</div>
+        </div>
+        <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:12px">MISSION · TWO PARTS</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:6px">agent + your first real n8n flow</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px">🤖 Research Agent + 🔗 n8n Alert Flow</div>
+          <p style="margin:0;font-size:14px;color:var(--ink2)"><b style="color:var(--ink)">Part 1:</b> a mini agent that, given a product category, uses your tools (scraper + profit calculator + Product Analyst) to return a reasoned shortlist of candidates. <b style="color:var(--ink)">Part 2:</b> in n8n, build a flow that emails/Telegrams you when a new bargain crosses a margin threshold. Then compare: which approach was faster and more reliable?</p>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:13px;background:var(--panel2);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:22px;line-height:1">📁</span>
+        <div style="font-size:13.5px;color:var(--ink2)">Save this week's work as <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">{{ currentFile }}</code> inside your <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">summer-build-quest/</code> folder — the one project you build up all summer.</div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:18px 20px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:{{ accent }}">STEP-BY-STEP</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)">{{ stepXpLabel }} 🪙</div>
+        </div>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Tap a step to open its instructions. Tick each one as you finish it — clear them all and the level's done. 💾 Save your code as you go.</p>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+          <div style="display:flex;gap:12px;align-items:flex-start;border-bottom:1px dashed var(--line)">
+            <div onClick="{{ s.toggle }}" style="cursor:pointer;flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid {{ s.boxBorder }};background:{{ s.boxBg }};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:14px;font-weight:700;margin-top:9px">{{ s.tick }}</div>
+            <details style="flex:1 1 auto;min-width:0">
+              <summary style="cursor:pointer;padding:9px 0;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:{{ accent }}">{{ s.n }}</span><span style="flex:1 1 auto">{{ s.title }}</span><span style="color:var(--muted);font-size:12px">open ▾</span></summary>
+              <div style="padding:0 0 14px 2px">{{ s.detail }}</div>
+              <button onClick="{{ s.help }}" style="cursor:pointer;margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:9px;border:2px solid var(--magenta);background:var(--soft-magenta);color:var(--magenta)">🤖 Stuck? Ask Bit for a nudge</button>
+            </details>
+          </div>
+        </sc-for>
+        <sc-if value="{{ levelComplete }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:2px solid var(--lime);background:var(--soft-lime);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">✓ LEVEL CLEAR!</b> Every step ticked and your XP is banked. Save your file, commit it, and move on.</div>
+        </sc-if>
+      </div>
+
+      <div onClick="{{ goGuide }}" style="cursor:pointer;border:2px solid var(--line);border-radius:13px;background:var(--panel);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center" style-hover="border-color:var(--lime)"><span style="font-size:20px">🛟</span><div style="font-size:13.5px;color:var(--ink2)"><b>Stuck?</b> Open the <b style="color:var(--lime)">Field Guide</b> — the 20-minute rule, where to write code, and keeping your API keys safe.</div></div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px;margin-bottom:16px">
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--violet);margin-bottom:14px">POWER-UPS · RESOURCES</div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div><a href="https://www.leoniemonigatti.com/blog/ai-agent-from-scratch-in-python.html" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Building an AI agent from scratch in Python</a> <span style="font-size:13px;color:var(--muted)">— no frameworks, shows the loop clearly.</span></div>
+          <div><a href="https://www.boot.dev/courses/build-ai-agent-python" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">Boot.dev — Build an AI Agent in Python (course)</a> <span style="font-size:13px;color:var(--muted)">— guided, project-based.</span></div>
+          <div><a href="https://docs.n8n.io/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">n8n — official docs &amp; beginner course</a> <span style="font-size:13px;color:var(--muted)">— you already have a server to use; this gets you building flows fast.</span></div>
+          <div><a href="https://docs.n8n.io/courses/" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">n8n — text &amp; video courses</a> <span style="font-size:13px;color:var(--muted)">— structured "level 1" path for first workflows.</span></div>
+          <div><a href="https://www.deepset.ai/blog/ai-agents-and-deterministic-workflows-a-spectrum" target="_blank" rel="noopener" style="font-size:14.5px;color:var(--cyan);text-decoration:none;font-weight:600">"Agents &amp; deterministic workflows: a spectrum"</a> <span style="font-size:13px;color:var(--muted)">— mature framing: it's a dial, not a switch.</span></div>
+        </div>
+      </div>
+
+      <details style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);overflow:hidden;margin-bottom:24px">
+        <summary style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--violet)">📖 Deeper reference — jargon, extra reading &amp; "if you get stuck"<span style="margin-left:auto;color:var(--muted);font-size:13px">tap to open ▾</span></summary>
+        <div style="padding:4px 22px 22px;border-top:1px solid var(--line)">{{ walkthrough }}</div>
+      </details>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:30px">
+        <button onClick="{{ goW6 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:10px 18px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:var(--bg);box-shadow:0 4px 0 var(--shadow)">Next: Level 6 — Final Boss ▶</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== LEVEL 6 ===== -->
+    <sc-if value="{{ isW6 }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+        <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted)">◄ Quest Map</button>
+        <button onClick="{{ goW5 }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--violet);background:transparent;color:var(--violet)">◄ Level 5</button>
+      </div>
+
+      <div style="position:relative;overflow:hidden;border:2px solid var(--gold);border-radius:18px;background:var(--hero);box-shadow:0 10px 0 var(--shadow);padding:26px 28px;margin-bottom:18px">
+        <div style="position:absolute;inset:0;background-image:radial-gradient(460px 240px at 88% 0%,var(--glow-gold),transparent 70%);pointer-events:none"></div>
+        <span style="position:relative;display:inline-block;font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);letter-spacing:.05em;margin-bottom:14px;text-shadow:0 0 14px var(--glow-gold)">⚔ FINAL BOSS ⚔</span>
+        <div style="position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <div style="flex:0 0 auto;width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--gold);background:var(--panel2);box-shadow:0 0 18px var(--glow-gold)"><span style="font-family:'Press Start 2P',monospace;font-size:20px;color:var(--gold)">6</span></div>
+          <div style="flex:1 1 240px;min-width:200px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Level 6 · integration · write-up</div>
+            <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.1">Capstone — the end-to-end system</h1>
+            <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink2);font-style:italic">"Assemble everything. Then explain why each piece is what it is."</p>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:var(--soft-lime);border:2px solid var(--lime);border-radius:12px;padding:13px 16px">
+          <span style="font-size:22px;line-height:1">🏆</span>
+          <div style="font-size:14px;color:var(--ink2)"><b style="color:var(--lime)">The big win:</b> the whole machine running end-to-end — a real portfolio piece you can demo, put on GitHub, and explain. Every level's win snaps together into this.</div>
+        </div>
+      </div>
+
+      <!-- the build / pipeline -->
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:20px 22px;margin-bottom:16px">
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:10px">THE BUILD · THE PIPELINE</div>
+        <p style="margin:0 0 14px;font-size:14px;color:var(--ink2)">Wire the five pieces into one pipeline. Dad stays in the loop for anything involving real money — the system <em>recommends and prepares</em>, and he <em>approves and executes</em>.</p>
+        <div style="display:flex;flex-direction:column;gap:0">
+          <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px">1</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Source <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;padding:1px 6px;margin-left:4px">CODE</span></div><p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">Scraper + API pulls find candidate items and their cheap-source prices.</p></div></div>
+          <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px">2</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Analyse <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;padding:1px 6px;margin-left:4px">CODE</span> <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--magenta);border:1px solid var(--magenta);border-radius:4px;padding:1px 6px">AI</span></div><p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">Profit calculator filters on margin/fees (code); LLM scores demand &amp; drafts listing copy (AI).</p></div></div>
+          <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--magenta);color:var(--magenta);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px">3</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Decide <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--magenta);border:1px solid var(--magenta);border-radius:4px;padding:1px 6px;margin-left:4px">AGENT</span></div><p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">A ranked shortlist of "buy &amp; list" candidates, each with the reasoning shown.</p></div></div>
+          <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px">4</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">List <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;padding:1px 6px;margin-left:4px">CODE</span></div><p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">Generate listing drafts; push to the eBay <b style="color:var(--ink2)">sandbox</b> via API. (For real listings, Dad approves on the live account.)</p></div></div>
+          <div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--lime);color:var(--lime);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px">5</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Orchestrate &amp; alert <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:4px;padding:1px 6px;margin-left:4px">n8n</span></div><p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">An n8n flow watches for a "sold" event → alerts Dad to place the supplier order → logs it. The glue that makes it feel automated.</p></div></div>
+          <div style="display:flex;gap:14px;padding:12px 0"><div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px">6</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">Dashboard <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;padding:1px 6px;margin-left:4px">CODE</span></div><p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">A simple report/log of what the system found, scored, and recommended.</p></div></div>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:13px;background:var(--panel2);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:22px;line-height:1">📁</span>
+        <div style="font-size:13.5px;color:var(--ink2)">This week's file is <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">{{ currentFile }}</code> in <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold)">summer-build-quest/</code> — it <b>imports</b> everything you built in Levels 1–5. This is where the project comes together. 🧩</div>
+      </div>
+
+      <div style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);padding:18px 20px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:{{ accent }}">FINAL BOSS · STEP-BY-STEP</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)">{{ stepXpLabel }} · boss bonus 🪙</div>
+        </div>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Tap a step to open it. Tick each as you finish — clear them all to defeat the Final Boss. 💾 Save + commit as you go.</p>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+          <div style="display:flex;gap:12px;align-items:flex-start;border-bottom:1px dashed var(--line)">
+            <div onClick="{{ s.toggle }}" style="cursor:pointer;flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid {{ s.boxBorder }};background:{{ s.boxBg }};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:14px;font-weight:700;margin-top:9px">{{ s.tick }}</div>
+            <details style="flex:1 1 auto;min-width:0">
+              <summary style="cursor:pointer;padding:9px 0;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:{{ accent }}">{{ s.n }}</span><span style="flex:1 1 auto">{{ s.title }}</span><span style="color:var(--muted);font-size:12px">open ▾</span></summary>
+              <div style="padding:0 0 14px 2px">{{ s.detail }}</div>
+              <button onClick="{{ s.help }}" style="cursor:pointer;margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:9px;border:2px solid var(--magenta);background:var(--soft-magenta);color:var(--magenta)">🤖 Stuck? Ask Bit for a nudge</button>
+            </details>
+          </div>
+        </sc-for>
+        <sc-if value="{{ levelComplete }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;border:2px solid var(--gold);background:var(--soft-warn);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--ink2)"><b style="color:var(--gold)">🏆 FINAL BOSS DOWN!</b> The whole machine runs end-to-end. Push it to GitHub — then go claim your XP at the Rewards shop.</div>
+        </sc-if>
+        <div style="margin-top:14px;font-size:13px;color:var(--muted);background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:11px 14px">If you want to go further afterwards: real eBay listings (on Dad's account), a proper database instead of CSVs, hosting the n8n flows to run 24/7, or adding a Keepa-style demand-data feed to spot genuinely high-churn items.</div>
+      </div>
+
+      <div onClick="{{ goGuide }}" style="cursor:pointer;border:2px solid var(--line);border-radius:13px;background:var(--panel);padding:13px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center" style-hover="border-color:var(--lime)"><span style="font-size:20px">🛟</span><div style="font-size:13.5px;color:var(--ink2)"><b>Stuck?</b> Open the <b style="color:var(--lime)">Field Guide</b> — the 20-minute rule, where to write code, and keeping your API keys safe.</div></div>
+
+      <details style="border:2px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 0 var(--shadow);overflow:hidden;margin-bottom:24px">
+        <summary style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--gold)">📖 Deeper reference — jargon, extra reading &amp; "if you get stuck"<span style="margin-left:auto;color:var(--muted);font-size:13px">tap to open ▾</span></summary>
+        <div style="padding:4px 22px 22px;border-top:1px solid var(--line)">{{ walkthrough }}</div>
+      </details>
+
+      <div style="display:flex;justify-content:center;margin-bottom:30px">
+        <button onClick="{{ goRewards }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;padding:12px 22px;border-radius:11px;border:2px solid var(--gold);background:var(--gold);color:var(--bg);box-shadow:0 5px 0 var(--shadow)">🪙 Go spend your XP at the Rewards shop ▶</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== FIELD GUIDE VIEW ===== -->
+    <sc-if value="{{ isGuide }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <button onClick="{{ goMap }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted);margin-bottom:18px">◄ Back to Map</button>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+        <span style="font-size:30px">🛠</span>
+        <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1">Field Guide</h1>
+      </div>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:15px;max-width:640px">Two things quietly make or break a self-taught coder: a comfortable place to write code, and a healthy habit for when something breaks — which happens constantly, and is completely normal.</p>
+      <div style="margin-bottom:24px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Jump straight to a level</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button onClick="{{ goW1 }}" style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;border:2px solid var(--cyan);background:transparent;color:var(--cyan)">L1 Foundations</button>
+          <button onClick="{{ goW2 }}" style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;border:2px solid var(--blue);background:transparent;color:var(--blue)">L2 APIs</button>
+          <button onClick="{{ goW3 }}" style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;border:2px solid var(--teal);background:transparent;color:var(--teal)">L3 Scraping</button>
+          <button onClick="{{ goW4 }}" style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;border:2px solid var(--magenta);background:transparent;color:var(--magenta)">L4 AI</button>
+          <button onClick="{{ goW5 }}" style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;border:2px solid var(--violet);background:transparent;color:var(--violet)">L5 Agents</button>
+          <button onClick="{{ goW6 }}" style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;border:2px solid var(--gold);background:transparent;color:var(--gold)">L6 Capstone</button>
+        </div>
+      </div>
+
+      <!-- where to code -->
+      <div style="border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:24px 26px;margin-bottom:18px">
+        <h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:21px">Where to write the code</h2>
+        <p style="margin:0 0 16px;color:var(--muted);font-size:14px">You don't need anything paid. A sensible path: start with what's in front of you, then move to a proper local environment once you're hooked.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:11px">
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">IDLE <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--gold);border:1px solid var(--gold);border-radius:5px;padding:1px 6px;margin-left:4px">you're here</span></div><div style="font-size:13px;color:var(--muted)">Python's own built-in editor — exactly what you're using now. Perfect for the early levels. No setup, already installed.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">Replit <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px;margin-left:4px">easiest browser start</span></div><div style="font-size:13px;color:var(--muted)">Browser-based — write and run Python with nothing to install. <a href="https://replit.com/" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">replit.com</a></div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">VS Code + Python <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 6px;margin-left:4px">step up to this</span></div><div style="font-size:13px;color:var(--muted)">The real-world editor pros use; needed once you install libraries (Level 2+). Free. <a href="https://code.visualstudio.com/docs/python/python-tutorial" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">setup guide</a></div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">Google Colab <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px;margin-left:4px">best for the AI weeks</span></div><div style="font-size:13px;color:var(--muted)">Free browser notebooks — perfect for Level 4–5 LLM experiments. <a href="https://colab.research.google.com/" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">colab.research.google.com</a></div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">GitHub <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 6px;margin-left:4px">save everything</span></div><div style="font-size:13px;color:var(--muted)">Version control + a public portfolio. Every project lives here with a README. Free. <a href="https://github.com/" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">github.com</a></div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:3px">Your n8n server <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 6px;margin-left:4px">automation</span></div><div style="font-size:13px;color:var(--muted)">Already running — the orchestration layer from Level 5 onward. A big head-start most learners don't have.</div></div>
+        </div>
+        <div style="margin-top:16px;font-size:13px;color:var(--muted);background:var(--soft-warn);border:2px solid var(--warn);border-radius:9px;padding:11px 14px"><b style="color:var(--warn)">Keep secrets safe from day one:</b> API keys go in a <code style="font-family:'JetBrains Mono',monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--gold)">.env</code> file or the platform's "secrets" box — <b>never</b> typed directly into code or pushed to GitHub.</div>
+      </div>
+
+      <!-- getting unstuck -->
+      <div style="border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:24px 26px;margin-bottom:18px">
+        <h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:21px">When you get stuck — the 20-minute rule</h2>
+        <p style="margin:0 0 16px;color:var(--ink2);font-size:14px">Wrestle with a problem for about 20 minutes before reaching for help — that struggle is where most of the learning actually happens. But after 20 minutes, asking is smart, not weak. A good order:</p>
+        <div style="display:flex;flex-direction:column;gap:0">
+          <div style="display:flex;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">1</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Read the actual error message</div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Python errors usually name the file, line, and what went wrong. 80% of fixes start by simply reading the last line.</p></div></div>
+          <div style="display:flex;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">2</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Explain it out loud ("rubber-ducking")</div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Describe the problem to someone — or a rubber duck. Saying it out loud often reveals the answer.</p></div></div>
+          <div style="display:flex;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--magenta);color:var(--magenta);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">3</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Ask an AI tutor — to explain, not just to fix <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--magenta);border:1px solid var(--magenta);border-radius:4px;padding:1px 6px">AI</span></div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Claude, ChatGPT or Gemini are brilliant pair-programmers. The key habit: ask "<em>why</em> is this wrong and how does the fix work?", not just "give me the code". Copy-pasting answers you don't understand is the one trap to avoid.</p></div></div>
+          <div style="display:flex;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">4</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Check the official docs</div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Python docs, the library's docs, eBay/n8n docs. Learning to read documentation is a core skill in itself.</p></div></div>
+          <div style="display:flex;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">5</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Search it / ask a community</div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Paste the error into a search engine, or ask people: <a href="https://www.reddit.com/r/learnpython/" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">r/learnpython</a>, the <a href="https://www.python.org/community/forums/" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">Python forums</a>, the <a href="https://forum.freecodecamp.org/" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">freeCodeCamp forum</a>, or the <a href="https://community.n8n.io/" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none">n8n community</a>.</p></div></div>
+          <div style="display:flex;gap:14px;padding:11px 0"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">6</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Ask Dad / take a break</div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">A walk or a night's sleep fixes a surprising number of bugs. Stepping away is a legitimate debugging technique.</p></div></div>
+        </div>
+        <div style="margin-top:14px;font-size:13px;color:var(--muted);background:var(--soft-lime);border:2px solid var(--lime);border-radius:9px;padding:11px 14px"><b style="color:var(--lime)">Weekly ritual:</b> keep a simple "bugs I beat" log — what broke, and how you solved it. It builds confidence fast and turns frustration into visible progress.</div>
+      </div>
+
+      <!-- how to make it work -->
+      <div style="border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:24px 26px;margin-bottom:18px">
+        <h2 style="margin:0 0 10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:21px">How to make these six weeks work</h2>
+        <p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">Aim for a rhythm: a couple of "learn" sessions early in the week (videos/course), then "build" sessions on the mini-project. The mini-projects stack — each one becomes a Lego brick in the final machine, so nothing you do is wasted.</p>
+        <p style="margin:0;font-size:14px;color:var(--ink2)">Dad's part: he'll hold the eBay account and approve anything involving real money. The single most useful thing <em>you</em> can do is be able to explain, each week, <em>why</em> you chose plain code vs. AI vs. n8n for a given piece. If you can teach it back to him, you've really got it.</p>
+        <div style="margin-top:14px;font-size:13px;color:var(--muted);background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:11px 14px"><b style="color:var(--ink)">Safety &amp; expectations:</b> keep everything in the eBay <b>sandbox</b> unless you and Dad decide to go live. No real purchases without his sign-off. Treat any profit as a bonus, not the goal — the skills are the real prize.</div>
+      </div>
+
+      <!-- what else -->
+      <div style="border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 0 var(--shadow);padding:24px 26px;margin-bottom:24px">
+        <h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:21px">What else could you build? (more ways to automate &amp; earn)</h2>
+        <p style="margin:0 0 18px;color:var(--muted);font-size:14px">Once you can scrape data, call APIs, add an AI brain and glue it with n8n, you can point those same skills at loads of things. Same honesty as before: the skills are the real prize, an adult handles any money and accounts, and these reward patience, not overnight luck.</p>
+
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--magenta);margin:6px 0 12px">🎬 FEATURED — AUTOMATED YOUTUBE ENGINE</div>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--ink2)">The one you asked about — and a brilliant project, because it uses <em>every</em> skill in this course stitched into one pipeline:</p>
+        <div style="display:flex;flex-direction:column;gap:0;margin-bottom:14px">
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">1</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Trend radar <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;padding:1px 6px">CODE</span></div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Pull what's blowing up right now — the YouTube Data API, Google Trends, Reddit — and shortlist topics worth covering.</p></div></div>
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--magenta);color:var(--magenta);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">2</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Script <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--magenta);border:1px solid var(--magenta);border-radius:4px;padding:1px 6px">AI</span></div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">An LLM drafts a script from the trending topic <em>plus your own angle</em> on it.</p></div></div>
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--magenta);color:var(--magenta);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">3</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Voiceover <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--magenta);border:1px solid var(--magenta);border-radius:4px;padding:1px 6px">AI</span></div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">A text-to-speech tool (like ElevenLabs) turns the script into narration.</p></div></div>
+          <div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">4</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Assemble <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:4px;padding:1px 6px">CODE</span></div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Stitch stock clips or images together with auto-captions into a finished video.</p></div></div>
+          <div style="display:flex;gap:14px;padding:10px 0"><div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--lime);color:var(--lime);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px">5</div><div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px">Publish &amp; schedule <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:4px;padding:1px 6px">n8n</span></div><p style="margin:2px 0 0;font-size:13.3px;color:var(--muted)">Generate the title and thumbnail and schedule the upload automatically.</p></div></div>
+        </div>
+        <div style="border-left:5px solid var(--warn);background:var(--soft-warn);border-radius:0 12px 12px 0;padding:14px 17px;margin-bottom:18px">
+          <h4 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--warn)">⚠️ Be honest about the rules (this part matters)</h4>
+          <p style="margin:0 0 8px;font-size:13.8px;color:var(--ink2)">In 2026 YouTube actively <b>blocks low-effort, mass-produced AI videos from earning money</b> (its "inauthentic content" rule) and has been demonetising copy-paste automation channels. So the version that actually works isn't "a robot spamming 50 videos a day" — it's <b>automate the boring parts and keep a human (you) adding real originality</b>: your own angle, your commentary, your editing.</p>
+          <p style="margin:0;font-size:13.3px;color:var(--muted)">To earn, a channel needs roughly <b>1,000 subscribers + 4,000 watch hours</b> a year (or the Shorts equivalent), no strikes, and an <b>AdSense account, which needs an adult (18+)</b> — so Dad would hold that. Treat any income as a long game. And even if it never earns a penny, you'll have built a real, end-to-end media pipeline — seriously impressive on its own.</p>
+        </div>
+
+        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--lime);margin:6px 0 12px">OTHER REALISTIC PROJECTS — PICK ONE THAT EXCITES YOU</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:10px">
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">Automations for local businesses <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 6px">best first earner</span></div><div style="font-size:12.8px;color:var(--muted)">Shops, clubs and tradespeople pay for "when X, do Y" flows — booking reminders, new-lead alerts, review requests. Roughly £40–120 for a simple workflow. Uses Level 5 (n8n).</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">Price / restock / deal-alert bot <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px">Levels 2–3</span></div><div style="font-size:12.8px;color:var(--muted)">Watch prices and stock for things people want (trainers, GPUs, tickets) and ping a phone the instant something changes. Python + n8n.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">Faceless Shorts / TikTok clipper <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px">short-form</span></div><div style="font-size:12.8px;color:var(--muted)">The same engine, but for short clips: auto-caption and cut highlights. Same honesty as YouTube — no lazy spam — a great way to grow an audience.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">A niche newsletter on autopilot <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px">Levels 2–4</span></div><div style="font-size:12.8px;color:var(--muted)">Scrape + AI-summarise one topic (a sport, a game, a tech area) and auto-send a tidy weekly email. Sponsors come once you have readers. Python + n8n.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">A custom Discord / community bot <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px">Python + APIs</span></div><div style="font-size:12.8px;color:var(--muted)">Build a bot for a server you're in — mod tools, mini-games, alerts. Communities genuinely tip or pay small fees for bots that are useful.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">Sell a digital product <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid var(--lime);border-radius:5px;padding:1px 6px">build once, sell many</span></div><div style="font-size:12.8px;color:var(--muted)">Package a handy script, a template, or a tested prompt pack and sell it on a site like Gumroad. No stock, no shipping — make it once, sell it over and over.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">A tiny AI tool (micro-SaaS) <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px">Level 4</span></div><div style="font-size:12.8px;color:var(--muted)">One tool that fixes one annoyance — a summariser, a revision-quiz maker, a niche calculator. Offer a free version plus a small paid tier.</div></div>
+          <div style="background:var(--panel2);border:2px solid var(--line);border-radius:11px;padding:13px 15px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px">AI design / print-on-demand store <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--cyan);border:1px solid var(--cyan);border-radius:5px;padding:1px 6px">creative</span></div><div style="font-size:12.8px;color:var(--muted)">Generate designs with AI and sell them on a print-on-demand store (an adult holds the shop account). The making is automated; the taste is all yours.</div></div>
+        </div>
+        <div style="margin-top:16px;font-size:13px;color:var(--muted);background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:11px 14px">The honest truth (again): platforms change their rules all the time — YouTube just did. So the thing that actually lasts isn't any one trick, it's being able to <b style="color:var(--ink)">build and adapt a pipeline</b> — exactly what this summer teaches you. Pick <b>one</b> idea, build a small version, and show it to a real person. Almost none of these cost anything to start. The income is a maybe; the skill is a certainty.</div>
+      </div>
+
+    </div>
+    </sc-if>
+
+    <!--VIEWS-->
+
+  </main>
+
+  <!-- ===== BIT — AI TUTOR ===== -->
+  <sc-if value="{{ tutorOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:100;background:rgba(8,6,18,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center">
+    <div style="width:100%;max-width:640px;height:min(84vh,660px);margin:0 14px;background:var(--panel);border:2px solid var(--magenta);border-radius:18px 18px 0 0;box-shadow:0 -12px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:2px solid var(--line);background:var(--hero)">
+        <span style="font-size:26px">🤖</span>
+        <div style="flex:1 1 auto;min-width:0">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px">Bit — your code tutor</div>
+          <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ tutorStepTitle }}</div>
+        </div>
+        <button onClick="{{ closeTutor }}" style="cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--muted)">✕ Close</button>
+      </div>
+      <div id="bit-msgs" style="flex:1 1 auto;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ tutorMsgs }}" as="m" hint-placeholder-count="1">
+          <div style="display:flex;flex-direction:column;align-items:{{ m.align }}">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:{{ m.whoColor }};margin-bottom:3px">{{ m.who }}</div>
+            <div style="max-width:84%;background:{{ m.bubbleBg }};color:{{ m.bubbleInk }};border:2px solid var(--line);border-radius:13px;padding:10px 13px;font-size:14px;line-height:1.5;white-space:pre-wrap">{{ m.text }}</div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ tutorLoading }}" hint-placeholder-val="{{ false }}">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--magenta)">🤖 Bit is thinking…</div>
+        </sc-if>
+      </div>
+      <div style="border-top:2px solid var(--line);padding:12px 14px;display:flex;gap:10px;align-items:flex-end;background:var(--panel)">
+        <textarea value="{{ tutorInput }}" onInput="{{ onTutorInput }}" onKeyDown="{{ tutorKey }}" placeholder="Tell Bit what you're stuck on, or paste an error… (Enter to send)" rows="2" style="flex:1 1 auto;resize:none;font-family:'Spline Sans',sans-serif;font-size:14px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);outline:none"></textarea>
+        <button onClick="{{ sendTutor }}" style="cursor:pointer;flex:0 0 auto;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;padding:11px 16px;border-radius:10px;border:2px solid var(--magenta);background:var(--magenta);color:var(--bg)">Send ▶</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.KEY = "bootcamp_progress_v1";
+    this.THEME_KEY = "sbq_theme";
+    this.REWARDS_KEY = "sbq_rewards_v1";
+    this.XP_PER = 100; // ~7 steps a week ≈ 700 XP/week (capstone steps worth 150)
+    this.files = [["profit_calculator.py",1],["price_watcher.py",2],["bargain_finder.py",3],["product_analyst.py",4],["research_agent.py",5],["main.py",6]];
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(this.KEY) || "{}"); } catch(e){ saved = {}; }
+    let theme = "dark";
+    try { theme = localStorage.getItem(this.THEME_KEY) || "dark"; } catch(e){}
+    let rewards = { spent: 0, log: [] };
+    try { const r = JSON.parse(localStorage.getItem(this.REWARDS_KEY) || "null"); if(r && typeof r.spent === "number" && Array.isArray(r.log)) rewards = r; } catch(e){}
+    this.state = { view: "map", checked: saved, theme, rewards, tutorOpen: false, tutor: { level:0, title:"", md:"" }, tutorMessages: [], tutorInput: "", tutorLoading: false };
+
+    this.checks = {
+      1: [
+        ["w1c1", `Install Python + VS Code; run a "hello world" script from the terminal`],
+        ["w1c2", `Create a free GitHub account; push your first repo`],
+        ["w1c3", `Complete a beginner Python crash course (variables → functions → files)`],
+        ["w1c4", `Build the Profit Calculator and handle bad input gracefully`],
+        ["w1c5", `Commit it to GitHub with a README explaining what it does`],
+      ],
+      2: [
+        ["w2c1", `Make your first API call with requests and print the JSON`],
+        ["w2c2", `Pick a free public API and pull data into a Python dictionary`],
+        ["w2c3", `Register for the eBay Developers Program + create sandbox keys (with Dad)`],
+        ["w2c4", `Save results to a timestamped CSV file`],
+        ["w2c5", `Learn what rate limits and API keys are, and why secrets stay out of code`],
+      ],
+      3: [
+        ["w3c1", `Scrape titles + prices from books.toscrape.com (built for practice)`],
+        ["w3c2", `Read a real site's robots.txt and ToS; explain what's allowed`],
+        ["w3c3", `Add polite delays + an honest user-agent to your scraper`],
+        ["w3c4", `Save scraped data to CSV and merge it with the Price Watcher data`],
+        ["w3c5", `Write a short note on when to scrape vs. when to use an API`],
+      ],
+      4: [
+        ["w4c1", `Watch a "how LLMs work" explainer; explain tokens in your own words`],
+        ["w4c2", `Get a free API key (Gemini or Anthropic) and make your first call from Python`],
+        ["w4c3", `Prompt the model to return clean JSON your code can read`],
+        ["w4c4", `Build the Product Analyst over your Week-3 data`],
+        ["w4c5", `List 3 jobs that should stay deterministic code, and 3 that suit AI`],
+      ],
+      5: [
+        ["w5c1", `Build a ~60-line agent loop from scratch (LLM picks tool → run it → repeat)`],
+        ["w5c2", `Give the agent 2–3 tools (scraper, profit calc, analyst) it can call`],
+        ["w5c3", `Build your first n8n workflow with a trigger + an action`],
+        ["w5c4", `Connect n8n to your Python output (webhook or file) to send an alert`],
+        ["w5c5", `Write a one-paragraph "which tool when" decision guide of your own`],
+      ],
+      6: [
+        ["w6c1", `Working demo: run it end-to-end on one product category`],
+        ["w6c2", `Draw a one-page architecture diagram of the whole pipeline`],
+        ["w6c3", `Write the "deterministic vs AI vs automation" map: every component, and why`],
+        ["w6c4", `Push the whole project to GitHub with a proper README`],
+        ["w6c5", `Record a 3-minute screen-recording walkthrough explaining how it fits together`],
+        ["w6c6", `Honest reflection: what would it take to make this profitable / autonomous?`],
+      ],
+    };
+
+    this.meta = {
+      1: { title: "Foundations & the Toolbox", tag: "Python · Git · CLI", accent: "var(--cyan)", glow: "var(--glow-cyan)" },
+      2: { title: "Data & APIs", tag: "requests · JSON · APIs", accent: "var(--blue)", glow: "var(--glow-blue)" },
+      3: { title: "Web Scraping", tag: "BeautifulSoup · ethics", accent: "var(--teal)", glow: "var(--glow-teal)" },
+      4: { title: "How AI Works + First LLM", tag: "LLMs · prompts · JSON", accent: "var(--magenta)", glow: "var(--glow-magenta)" },
+      5: { title: "Agents & Automation", tag: "agent loop · n8n", accent: "var(--violet)", glow: "var(--glow-violet)" },
+      6: { title: "Capstone — Final Boss", tag: "integration · write-up", accent: "var(--gold)", glow: "var(--glow-gold)" },
+    };
+
+    // XP shop — Dad can tweak names & prices. 100 XP per quest, 31 quests = 3100 XP total.
+    this.rewards = [
+      { id: "icecream", icon: "🍦", name: "Ice cream run", price: 300, note: "Your favourite scoop" },
+      { id: "book", icon: "📚", name: "A book of your choice", price: 400, note: "Any book you fancy" },
+      { id: "range", icon: "🏌️", name: "Driving range bucket", price: 600, note: "A bucket of balls" },
+      { id: "pizza", icon: "🍕", name: "Pizza night, your pick", price: 750, note: "You choose the toppings" },
+      { id: "bowling", icon: "🎳", name: "Bowling trip", price: 850, note: "Bring a mate" },
+      { id: "cinema", icon: "🎬", name: "Cinema trip", price: 1000, note: "Film + snacks on Dad" },
+      { id: "cash", icon: "💷", name: "£10 to spend", price: 1200, note: "Yours, no questions asked" },
+      { id: "game", icon: "🎮", name: "A video game of your choice", price: 1700, note: "New game, your pick" },
+      { id: "dayout", icon: "🎟️", name: "Big day out", price: 2500, note: "Theme park / go-karting — a save-up goal" },
+    ];
+  }
+
+  componentDidMount(){
+    this.applyTheme();
+    // QUEST_STEPS loads via an external file; re-render once it's ready so totals/tiles fill in.
+    if(typeof window!=="undefined" && !window.QUEST_STEPS){
+      let tries=0; const t=setInterval(()=>{ tries++; if(window.QUEST_STEPS||tries>40){ clearInterval(t); this.forceUpdate(); } },50);
+    } else { this.forceUpdate(); }
+  }
+  applyTheme(){ try { document.documentElement.setAttribute("data-sbq-theme", this.state.theme); } catch(e){} }
+  componentDidUpdate(){ if(this.state.tutorOpen){ try{ const el=document.getElementById("bit-msgs"); if(el) el.scrollTop=el.scrollHeight; }catch(e){} } }
+  toggleTheme(){
+    const t = this.state.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(this.THEME_KEY, t); } catch(e){}
+    this.setState({ theme: t }, ()=>this.applyTheme());
+  }
+
+  stepsOf(n){ return (typeof window!=="undefined" && window.QUEST_STEPS && window.QUEST_STEPS[n]) ? window.QUEST_STEPS[n] : []; }
+  allIds(){ let a=[]; for(const n of [1,2,3,4,5,6]) a=a.concat(this.stepsOf(n).map(s=>s.id)); return a; }
+  doneCount(){ const c=this.state.checked; return this.allIds().filter(id=>c[id]).length; }
+  weekDone(n){ const c=this.state.checked; return this.stepsOf(n).filter(s=>c[s.id]).length; }
+  weekTotal(n){ return this.stepsOf(n).length; }
+  levelClear(n){ const t=this.weekTotal(n); return t>0 && this.weekDone(n)===t; }
+
+  toggle(id){
+    this.setState(s=>{
+      const c = Object.assign({}, s.checked, { [id]: !s.checked[id] });
+      try { localStorage.setItem(this.KEY, JSON.stringify(c)); } catch(e){}
+      return { checked: c };
+    });
+  }
+  reset(){
+    if(!confirm("Reset ALL quest progress? Your XP goes back to zero.")) return;
+    try { localStorage.setItem(this.KEY, JSON.stringify({})); } catch(e){}
+    this.setState({ checked: {} });
+  }
+  go(v){ this.setState({ view: v }); try{ window.scrollTo(0,0); }catch(e){} }
+
+  openTutor(level, title, md){
+    this.setState({
+      tutorOpen: true,
+      tutor: { level, title, md },
+      tutorInput: "",
+      tutorLoading: false,
+      tutorMessages: [{ role: "assistant", content: "Hey Max! 🤖 I'm Bit. Tell me what you're stuck on — or paste the red error you're seeing — and I'll help you figure it out. I won't just hand you the answer (that's no fun and you won't learn it), but I'll nudge you the right way." }],
+    });
+  }
+  closeTutor(){ this.setState({ tutorOpen: false }); }
+  onTutorInput(e){ this.setState({ tutorInput: e.target.value }); }
+  tutorKey(e){ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); this.sendTutor(); } }
+
+  buildTutorPrompt(messages){
+    const t = this.state.tutor;
+    const rules =
+`You are "Bit", a warm, encouraging coding tutor for Max, a 14-year-old beginner working through a summer Python, AI and automation project on his Windows laptop. He writes Python in IDLE (moving to VS Code later).
+
+YOUR GOLDEN RULE: help him THINK and consolidate his own understanding — do NOT hand over the answer or full code straight away.
+How to behave:
+- Start by asking what he's tried and what he expects to happen.
+- Give ONE small hint or guiding question at a time. Keep replies short (2–5 sentences), friendly, UK English, plain language — explain any jargon simply.
+- If he pastes an error, help him READ it (which line, what it means) and work out the cause himself before suggesting a fix.
+- Only if he's genuinely stuck after a couple of tries, give a tiny concrete hint (a line or two at most) — never the whole solution.
+- Encourage him; celebrate small wins. Never do the whole challenge for him.
+- STAY ON THE COURSE: only help with this Python, AI and automation project and the coding/computer skills it needs. If he asks about anything off-topic (other games, homework for other subjects, general chit-chat, or anything unrelated to the quest), gently steer him back in one friendly sentence — don't go down that path.
+- Keep everything suitable for a 14-year-old. Never discuss unsafe, adult, or otherwise inappropriate topics — redirect kindly to the coding work instead.`;
+    const ctx =
+`WHAT HE'S WORKING ON RIGHT NOW:
+Level ${t.level} step: "${t.title}"
+The step's instructions (for your context only — don't just read them back to him):
+${t.md}`;
+    const convo = messages.map(m => (m.role === "user" ? "Max: " : "Bit: ") + m.content).join("\n\n");
+    return rules + "\n\n" + ctx + "\n\nConversation so far:\n" + convo + "\n\nReply as Bit (one short, guiding message):";
+  }
+  async sendTutor(){
+    const text = (this.state.tutorInput || "").trim();
+    if(!text || this.state.tutorLoading) return;
+    const messages = this.state.tutorMessages.concat([{ role: "user", content: text }]);
+    this.setState({ tutorMessages: messages, tutorInput: "", tutorLoading: true });
+    try {
+      const prompt = this.buildTutorPrompt(messages);
+      let reply;
+      if(window.claude && window.claude.complete){
+        reply = await window.claude.complete(prompt);           // built-in helper (here)
+      } else {
+        const res = await fetch("/api/tutor", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ prompt }) });
+        if(!res.ok) throw new Error("proxy-failed");            // deployed: our own server
+        reply = (await res.json()).text;
+      }
+      this.setState(s => ({ tutorMessages: s.tutorMessages.concat([{ role: "assistant", content: (reply||"").trim() || "Hmm, I didn't catch that — try asking again?" }]), tutorLoading: false }));
+    } catch(err){
+      this.setState(s => ({ tutorMessages: s.tutorMessages.concat([{ role: "assistant", content: "I can't reach my brain right now 😅 — check you're online and try again in a moment. Meanwhile: read the last line of any error out loud, and check what you expected vs what happened." }]), tutorLoading: false }));
+    }
+  }
+
+  xpForId(id){ return (id && id.slice(0,2)==="w6") ? 150 : this.XP_PER; } // capstone boss bonus
+  mdEl(md){ return React.createElement("div", { style:{ color:"var(--ink2)", fontSize:"14px", lineHeight:"1.62" }, dangerouslySetInnerHTML:{ __html:this.renderMd(md||"") } }); }
+  coinsEarned(){ const c=this.state.checked; return this.allIds().filter(id=>c[id]).reduce((sum,id)=>sum+this.xpForId(id),0); }
+  xpMaxTotal(){ return this.allIds().reduce((sum,id)=>sum+this.xpForId(id),0); }
+  coinsBalance(){ return this.coinsEarned() - this.state.rewards.spent; }
+  saveRewards(r){ try { localStorage.setItem(this.REWARDS_KEY, JSON.stringify(r)); } catch(e){} }
+  redeem(item){
+    const bal = this.coinsBalance();
+    if(bal < item.price){ alert("Not enough XP yet! You need " + (item.price - bal) + " more. Clear a few quests first."); return; }
+    if(!confirm("Redeem \"" + item.name + "\" for " + item.price + " XP?\n\nThis gets added to your claims list — show Dad to make it happen!")) return;
+    this.setState(s=>{
+      const r = { spent: s.rewards.spent + item.price, log: s.rewards.log.concat([{ id:item.id, icon:item.icon, name:item.name, price:item.price, ts:Date.now(), given:false }]) };
+      this.saveRewards(r);
+      return { rewards: r };
+    });
+  }
+  claimChicken(){
+    if(this.state.rewards.log.some(c=>c.id==="chickenrun")) return;
+    if(!confirm("Claim the £50 Chicken Run bonus?\n\nAdd it once you've actually built the chicken run in the garden — then show Dad and he'll sort the £50.")) return;
+    this.setState(s=>{
+      const r = { spent: s.rewards.spent, log: s.rewards.log.concat([{ id:"chickenrun", icon:"🐔", name:"Chicken Run build", price:0, cash:"£50", ts:Date.now(), given:false }]) };
+      this.saveRewards(r);
+      return { rewards: r };
+    });
+  }
+  toggleGiven(i){
+    this.setState(s=>{
+      const log = s.rewards.log.map((c,idx)=> idx===i ? Object.assign({}, c, { given: !c.given }) : c);
+      const r = { spent: s.rewards.spent, log };
+      this.saveRewards(r);
+      return { rewards: r };
+    });
+  }
+  undoClaim(i){
+    const c = this.state.rewards.log[i];
+    if(!c) return;
+    if(!confirm("Undo \"" + c.name + "\"? Your " + c.price + " XP comes back.")) return;
+    this.setState(s=>{
+      const log = s.rewards.log.filter((_,idx)=> idx!==i);
+      const r = { spent: Math.max(0, s.rewards.spent - c.price), log };
+      this.saveRewards(r);
+      return { rewards: r };
+    });
+  }
+  fmtDate(ts){
+    const d = new Date(ts); const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const p = n => (n<10?"0"+n:""+n);
+    return d.getDate() + " " + m[d.getMonth()] + " · " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  inline(s){
+    s = this.esc(s);
+    s = s.replace(/`([^`]+)`/g, '<code style="font-family:\'JetBrains Mono\',monospace;font-size:.86em;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--gold);word-break:break-word">$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<b style="color:var(--ink)">$1</b>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    s = s.replace(/(^|[\s(])((https?:\/\/)[^\s)<]+)/g, function(m0,pre,url){ return pre + '<a href="'+url+'" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none;border-bottom:1px solid var(--line);word-break:break-all">'+url+'</a>'; });
+    return s;
+  }
+  renderMd(src){
+    const lines = src.replace(/\r/g,"").split("\n");
+    let html = "", i = 0;
+    const flushParaJoin = (buf)=> buf.length ? '<p style="margin:9px 0;color:var(--ink2)">'+this.inline(buf.join(" "))+'</p>' : "";
+    while(i < lines.length){
+      let line = lines[i];
+      // fenced code
+      if(/^\s*```/.test(line)){
+        const code = []; i++;
+        while(i < lines.length && !/^\s*```/.test(lines[i])){ code.push(lines[i]); i++; }
+        i++;
+        html += '<pre style="background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;margin:11px 0"><code style="font-family:\'JetBrains Mono\',monospace;font-size:12.5px;line-height:1.5;color:var(--ink2);white-space:pre">'+this.esc(code.join("\n"))+'</code></pre>';
+        continue;
+      }
+      // table (GFM)
+      if(/^\s*\|.*\|\s*$/.test(line) && i+1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1])){
+        const rows = []; 
+        while(i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){ rows.push(lines[i]); i++; }
+        const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+        const head = cells(rows[0]); const body = rows.slice(2).map(cells);
+        let t = '<table style="border-collapse:collapse;width:100%;margin:11px 0;font-size:13px">';
+        t += '<thead><tr>'+head.map(h=>'<th style="border:1px solid var(--line);padding:7px 10px;text-align:left;background:var(--panel2);color:var(--cyan)">'+this.inline(h)+'</th>').join("")+'</tr></thead><tbody>';
+        t += body.map(r=>'<tr>'+r.map(c=>'<td style="border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;color:var(--ink2)">'+this.inline(c)+'</td>').join("")+'</tr>').join("");
+        t += '</tbody></table>'; html += t; continue;
+      }
+      // blockquote
+      if(/^\s*>\s?/.test(line)){
+        const q = [];
+        while(i < lines.length && /^\s*>\s?/.test(lines[i])){ q.push(lines[i].replace(/^\s*>\s?/,"")); i++; }
+        html += '<blockquote style="margin:11px 0;padding:9px 14px;border-left:3px solid var(--warn);background:var(--soft-warn);border-radius:0 7px 7px 0;color:var(--ink2);font-size:13.6px">'+this.inline(q.join(" "))+'</blockquote>';
+        continue;
+      }
+      // headings
+      let hm = line.match(/^(#{1,4})\s+(.*)$/);
+      if(hm){
+        const lvl = hm[1].length; const txt = this.inline(hm[2]);
+        if(lvl <= 2) html += '<h4 style="margin:20px 0 8px;font-family:\'Press Start 2P\',monospace;font-size:10px;letter-spacing:.02em;color:var(--cyan);line-height:1.5">'+txt+'</h4>';
+        else html += '<h5 style="margin:15px 0 6px;font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:15px;color:var(--ink)">'+txt+'</h5>';
+        i++; continue;
+      }
+      // lists (ul / ol, incl checkboxes)
+      if(/^\s*([-*]|\d+\.)\s+/.test(line)){
+        const ordered = /^\s*\d+\.\s+/.test(line);
+        const items = [];
+        while(i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])){
+          let it = lines[i].replace(/^\s*([-*]|\d+\.)\s+/,"");
+          let box = "";
+          const cb = it.match(/^\[([ xX])\]\s+(.*)$/);
+          if(cb){ box = '<span style="color:'+(cb[1].trim()?'var(--lime)':'var(--muted)')+';margin-right:7px">'+(cb[1].trim()?'☑':'☐')+'</span>'; it = cb[2]; }
+          items.push('<li style="margin:6px 0;color:var(--ink2);line-height:1.55'+(cb?';list-style:none;margin-left:-20px':'')+'">'+box+this.inline(it)+'</li>');
+          i++;
+        }
+        const tag = ordered ? "ol" : "ul";
+        html += '<'+tag+' style="margin:9px 0;padding-left:22px">'+items.join("")+'</'+tag+'>';
+        continue;
+      }
+      // blank
+      if(/^\s*$/.test(line)){ i++; continue; }
+      // paragraph (gather until blank / block)
+      const buf = [];
+      while(i < lines.length && !/^\s*$/.test(lines[i]) && !/^\s*(```|>|#{1,4}\s|([-*]|\d+\.)\s|\|)/.test(lines[i])){ buf.push(lines[i]); i++; }
+      html += flushParaJoin(buf);
+    }
+    return html;
+  }
+  makeWt(n){
+    const md = (typeof window !== "undefined" && window.QUEST_MD) ? window.QUEST_MD[String(n)] : null;
+    if(!md) return React.createElement("div", { style:{ color:"var(--muted)", fontSize:"14px", padding:"8px 0" } }, "Loading walkthrough…");
+    return React.createElement("div", { style:{ color:"var(--ink2)", fontSize:"14px", lineHeight:"1.62" }, dangerouslySetInnerHTML:{ __html:this.renderMd(md) } });
+  }
+
+  rankFor(d){
+    const tiers = [[0,"Booting up…"],[1,"Script Rookie"],[8,"Data Wrangler"],[15,"Web Forager"],[22,"AI Whisperer"],[29,"Automation Boss"],[36,"Pipeline Architect"],[42,"★ Final Boss Slayer ★"]];
+    let r = tiers[0]; for(const t of tiers){ if(d>=t[0]) r=t; } return r[1];
+  }
+
+  navStyle(active, accent){
+    return active
+      ? { border: accent, bg: accent, ink: "var(--bg)" }
+      : { border: "var(--line)", bg: "var(--panel)", ink: "var(--ink2)" };
+  }
+
+  renderVals(){
+    const checked = this.state.checked;
+    const v = this.state.view;
+    const mk = (n)=> this.checks[n].map(c=>{
+      const done = !!checked[c[0]];
+      return { id:c[0], label:c[1], done, toggle:()=>this.toggle(c[0]),
+        tick: done ? "✓" : "",
+        boxBorder: done ? "var(--lime)" : "var(--line)",
+        boxBg: done ? "var(--lime)" : "transparent",
+        textColor: done ? "var(--muted)" : "var(--ink2)",
+        strike: done ? "text-decoration:line-through" : "" };
+    });
+    const d = this.doneCount();
+    const total = this.allIds().length;
+    const pct = total ? Math.round(d/total*100) : 0;
+
+    const tiles = [1,2,3,4,5,6].map(n=>{
+      const done = this.weekDone(n);
+      const tot = this.stepsOf(n).length;
+      const p = tot ? Math.round(done/tot*100) : 0;
+      const status = done===0 ? "▷ START" : (done>=tot ? "✓ CLEAR" : "··· IN PROGRESS");
+      const statusColor = done===0 ? "var(--muted)" : (done>=tot ? "var(--lime)" : "var(--gold)");
+      return { n, title:this.meta[n].title, tag:this.meta[n].tag, accent:this.meta[n].accent, glow:this.meta[n].glow, done, total:tot, pctStr:p+"%", status, statusColor, open:()=>this.go("w"+n) };
+    });
+
+    const wn = (v && v[0]==="w") ? parseInt(v.slice(1),10) : 0;
+    const walkthrough = wn ? this.makeWt(wn) : null;
+    const accent = wn ? this.meta[wn].accent : "var(--cyan)";
+    const stepXpVal = wn===6 ? 150 : this.XP_PER;
+    const steps = wn ? this.stepsOf(wn).map((s,idx)=>{
+      const sdone = !!checked[s.id];
+      return { id:s.id, n:idx+1, title:s.title, done:sdone, toggle:()=>this.toggle(s.id), detail:this.mdEl(s.md),
+        help:()=>this.openTutor(wn, s.title, s.md),
+        tick: sdone?"✓":"", boxBorder: sdone?"var(--lime)":"var(--line)", boxBg: sdone?"var(--lime)":"transparent" };
+    }) : [];
+    const levelComplete = wn ? this.levelClear(wn) : false;
+    const currentFile = wn ? this.files[wn-1][0] : "";
+    const fileTree = this.files.map(([file,n])=>{
+      const complete = this.levelClear(n); const started = this.weekDone(n)>0;
+      return { file, n, accent:this.meta[n].accent, mark: complete?"✓":(started?"…":"·"),
+        markColor: complete?"var(--lime)":(started?"var(--gold)":"var(--muted)"),
+        current: ("w"+n)===v, nameColor: complete?"var(--ink)":"var(--muted)", open:()=>this.go("w"+n) };
+    });
+
+    const map = this.navStyle(v==="map", "var(--cyan)");
+    const brief = this.navStyle(v==="briefing", "var(--violet)");
+    const guide = this.navStyle(v==="guide", "var(--lime)");
+    const rew = this.navStyle(v==="rewards", "var(--gold)");
+
+    const bal = Math.max(0, this.coinsBalance());
+    const rewardItems = this.rewards.map(it=>({
+      id: it.id, icon: it.icon, name: it.name, price: it.price, note: it.note,
+      afford: this.coinsBalance() >= it.price,
+      cardBorder: this.coinsBalance() >= it.price ? "var(--gold)" : "var(--line)",
+      btnLabel: this.coinsBalance() >= it.price ? "Redeem ▶" : "Locked 🔒",
+      btnBg: this.coinsBalance() >= it.price ? "var(--gold)" : "var(--panel2)",
+      btnInk: this.coinsBalance() >= it.price ? "var(--bg)" : "var(--muted)",
+      redeem: ()=>this.redeem(it),
+    }));
+    const chickenClaimed = this.state.rewards.log.some(c=>c.id==="chickenrun");
+    const claims = this.state.rewards.log.map((c,i)=>({
+      icon: c.icon, name: c.name, price: c.price, when: this.fmtDate(c.ts), given: !!c.given,
+      amount: c.cash ? (c.cash + " bonus") : ("🪙 " + c.price),
+      nameStyle: c.given ? "text-decoration:line-through;color:var(--muted)" : "color:var(--ink)",
+      givenLabel: c.given ? "✓ Given" : "Mark given",
+      givenBg: c.given ? "var(--lime)" : "transparent",
+      givenInk: c.given ? "var(--bg)" : "var(--muted)",
+      toggleGiven: ()=>this.toggleGiven(i),
+      undo: ()=>this.undoClaim(i),
+    }));
+
+    return {
+      view: v,
+      isMap: v==="map", isBriefing: v==="briefing", isGuide: v==="guide", isRewards: v==="rewards",
+      isW1: v==="w1", isW2: v==="w2", isW3: v==="w3", isW4: v==="w4", isW5: v==="w5", isW6: v==="w6",
+      checks1: mk(1), checks2: mk(2), checks3: mk(3), checks4: mk(4), checks5: mk(5), checks6: mk(6),
+      doneCount: d, total, pct, xp: this.coinsEarned(), xpMax: this.xpMaxTotal(), rank: this.rankFor(d),
+      tiles, walkthrough, steps, levelComplete, currentFile, accent, fileTree,
+      stepXpLabel: "+" + stepXpVal + " XP per step",
+      tutorOpen: this.state.tutorOpen,
+      tutorStepTitle: this.state.tutor.title,
+      tutorLoading: this.state.tutorLoading,
+      tutorInput: this.state.tutorInput,
+      canSend: !this.state.tutorLoading && !!(this.state.tutorInput||"").trim(),
+      tutorMsgs: this.state.tutorMessages.map(m=>({
+        text:m.content, isUser:m.role==="user", who:m.role==="user"?"You":"🤖 Bit",
+        bubbleBg: m.role==="user"?"var(--cyan)":"var(--panel2)",
+        bubbleInk: m.role==="user"?"var(--bg)":"var(--ink)",
+        align: m.role==="user"?"flex-end":"flex-start",
+        whoColor: m.role==="user"?"var(--cyan)":"var(--magenta)",
+      })),
+      sendTutor:()=>this.sendTutor(), closeTutor:()=>this.closeTutor(),
+      onTutorInput:(e)=>this.onTutorInput(e), tutorKey:(e)=>this.tutorKey(e),
+      goMap:()=>this.go("map"), goBriefing:()=>this.go("briefing"), goGuide:()=>this.go("guide"), goRewards:()=>this.go("rewards"),
+      coins: bal, coinsEarned: this.coinsEarned(), coinsSpent: this.state.rewards.spent,
+      rewardItems, claims, hasClaims: claims.length>0, noClaims: claims.length===0,
+      claimChicken:()=>this.claimChicken(), chickenClaimed,
+      chickBtnLabel: chickenClaimed ? "✓ Claimed" : "Claim £50 ▶",
+      chickBtnBg: chickenClaimed ? "var(--lime)" : "transparent",
+      chickBtnInk: chickenClaimed ? "var(--bg)" : "var(--lime)",
+      rewBorder: rew.border, rewBg: rew.bg, rewInk: rew.ink,
+      goW1:()=>this.go("w1"), goW2:()=>this.go("w2"), goW3:()=>this.go("w3"), goW4:()=>this.go("w4"), goW5:()=>this.go("w5"), goW6:()=>this.go("w6"),
+      reset:()=>this.reset(),
+      toggleTheme:()=>this.toggleTheme(),
+      themeLabel: this.state.theme === "dark" ? "☀ Light" : "🌙 Dark",
+      mapBorder: map.border, mapBg: map.bg, mapInk: map.ink,
+      briefBorder: brief.border, briefBg: brief.bg, briefInk: brief.ink,
+      guideBorder: guide.border, guideBg: guide.bg, guideInk: guide.ink,
+    };
+  }
+}
+</script>
+</body>
+</html>

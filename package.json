@@ -1,0 +1,16 @@
+{
+  "name": "summer-build-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Max's Summer Build Quest — gamified coding course with an AI tutor (Bit).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

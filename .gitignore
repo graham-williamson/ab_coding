@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment / secrets — never commit the Anthropic API key
+.env
+.env.*
+
+# OS
+.DS_Store
